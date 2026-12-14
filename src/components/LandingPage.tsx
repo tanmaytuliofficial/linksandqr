@@ -12,6 +12,7 @@ import {
 import type { AppTab, AuthUser } from '../types';
 import { HackLabMark } from './HackLabBrand';
 import { HackLabFooter, type InfoRoute } from './HackLabFooter';
+import { AdSlot } from './AdBanner';
 
 interface LandingPageProps {
   user: AuthUser | null;
@@ -340,6 +341,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </div>
         </section>
+
+        {/* In-between segments Ad Slot (hidden for HackLab SSO users) */}
+        {!user?.adFree && (
+          <section className="max-w-5xl mx-auto px-4 sm:px-6 pb-20">
+            <AdSlot variant="inline" onUpgradeSso={onStartSso} />
+          </section>
+        )}
 
         {/* How It Works — Scroll-Driven Sticky Showcase */}
         <section

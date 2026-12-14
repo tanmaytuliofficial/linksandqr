@@ -20,7 +20,7 @@ import { QrStudioTab } from './components/QrStudioTab';
 import { PublicHubPage } from './components/PublicHubPage';
 import { LandingPage } from './components/LandingPage';
 import { AuthModal } from './components/AuthModal';
-import { AdBanner } from './components/AdBanner';
+import { AdSlot } from './components/AdBanner';
 import { HackLabFooter, type InfoRoute } from './components/HackLabFooter';
 import { InfoPages } from './components/InfoPages';
 
@@ -321,56 +321,71 @@ const DashboardShell: React.FC<{
       </header>
 
       {/* Main Workspace */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
-        {/* Show Ads for Guests & Normal-login users; ZERO Ads for HackLab SSO users */}
-        {!user?.adFree && <AdBanner onUpgradeSso={onStartSso} />}
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-7">
+        <div className={!user?.adFree ? 'grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_260px] gap-6 items-start' : ''}>
+          <div className="space-y-6 min-w-0">
+            {activeTab === 'overview' && (
+              <OverviewTab
+                stats={overview}
+                isGuest={isGuest}
+                onNavigate={setActiveTab}
+                onOpenAuth={onOpenAuth}
+              />
+            )}
+            {activeTab === 'hubs' && (
+              <LinkHubsTab
+                hubs={visibleHubs}
+                isGuest={isGuest}
+                onOpenAuth={onOpenAuth}
+                onGuestCreated={(hub) => setGuestHubs((prev) => [hub, ...prev])}
+                onGuestUpdated={(hub) =>
+                  setGuestHubs((prev) => prev.map((h) => (h.id === hub.id ? hub : h)))
+                }
+                onRefresh={refreshAll}
+                onToast={showToast}
+                onGenerateQr={handleGenerateQr}
+              />
+            )}
+            {activeTab === 'shortener' && (
+              <LinkShortenerTab
+                links={visibleLinks}
+                isGuest={isGuest}
+                onOpenAuth={onOpenAuth}
+                onGuestCreated={(lnk) => setGuestLinks((prev) => [lnk, ...prev])}
+                onRefresh={refreshAll}
+                onToast={showToast}
+                onGenerateQr={handleGenerateQr}
+              />
+            )}
+            {activeTab === 'qr' && (
+              <QrStudioTab
+                qrs={qrs}
+                links={visibleLinks}
+                hubs={visibleHubs}
+                isGuest={isGuest}
+                onOpenAuth={onOpenAuth}
+                prefillUrl={qrPrefill}
+                onClearPrefill={() => setQrPrefill(null)}
+                onRefresh={refreshAll}
+                onToast={showToast}
+              />
+            )}
 
-        {activeTab === 'overview' && (
-          <OverviewTab
-            stats={overview}
-            isGuest={isGuest}
-            onNavigate={setActiveTab}
-            onOpenAuth={onOpenAuth}
-          />
-        )}
-        {activeTab === 'hubs' && (
-          <LinkHubsTab
-            hubs={visibleHubs}
-            isGuest={isGuest}
-            onOpenAuth={onOpenAuth}
-            onGuestCreated={(hub) => setGuestHubs((prev) => [hub, ...prev])}
-            onGuestUpdated={(hub) =>
-              setGuestHubs((prev) => prev.map((h) => (h.id === hub.id ? hub : h)))
-            }
-            onRefresh={refreshAll}
-            onToast={showToast}
-            onGenerateQr={handleGenerateQr}
-          />
-        )}
-        {activeTab === 'shortener' && (
-          <LinkShortenerTab
-            links={visibleLinks}
-            isGuest={isGuest}
-            onOpenAuth={onOpenAuth}
-            onGuestCreated={(lnk) => setGuestLinks((prev) => [lnk, ...prev])}
-            onRefresh={refreshAll}
-            onToast={showToast}
-            onGenerateQr={handleGenerateQr}
-          />
-        )}
-        {activeTab === 'qr' && (
-          <QrStudioTab
-            qrs={qrs}
-            links={visibleLinks}
-            hubs={visibleHubs}
-            isGuest={isGuest}
-            onOpenAuth={onOpenAuth}
-            prefillUrl={qrPrefill}
-            onClearPrefill={() => setQrPrefill(null)}
-            onRefresh={refreshAll}
-            onToast={showToast}
-          />
-        )}
+            {/* In-between / bottom segment ad on smaller screens */}
+            {!user?.adFree && (
+              <div className="xl:hidden pt-2">
+                <AdSlot variant="inline" onUpgradeSso={onStartSso} />
+              </div>
+            )}
+          </div>
+
+          {/* Right Side-Rail Ad in empty margin space on desktop (hidden for HackLab SSO) */}
+          {!user?.adFree && (
+            <div className="hidden xl:block">
+              <AdSlot variant="rail" onUpgradeSso={onStartSso} />
+            </div>
+          )}
+        </div>
       </main>
 
       {/* Footer */}
