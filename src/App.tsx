@@ -321,7 +321,11 @@ const DashboardShell: React.FC<{
       </header>
 
       {/* Main Workspace */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-7">
+      <main
+        className={`flex-1 w-full mx-auto px-4 sm:px-6 py-7 ${
+          user?.adFree ? 'max-w-5xl' : 'max-w-6xl'
+        }`}
+      >
         <div className={!user?.adFree ? 'grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_260px] gap-6 items-start' : ''}>
           <div className="space-y-6 min-w-0">
             {activeTab === 'overview' && (

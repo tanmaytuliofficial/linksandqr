@@ -54,7 +54,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ stats, isGuest, onNavi
       tab: 'shortener' as AppTab,
       route: '/s/:code',
       title: 'Link Shortener',
-      desc: 'Custom short slugs with 302 redirects and click telemetry.',
+      desc: 'Custom short links with live click tracking.',
       icon: Link2,
     },
     {
@@ -116,21 +116,21 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ stats, isGuest, onNavi
       </div>
 
       {/* Metrics */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {metrics.map((m) => {
           const Icon = m.icon;
           return (
             <button
               key={m.label}
               onClick={() => onNavigate(m.tab)}
-              className="glass-card rounded-2xl p-5 text-left group cursor-pointer"
+              className="glass-card rounded-xl p-4 text-left group cursor-pointer"
             >
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-mono uppercase tracking-wider text-zinc-400">{m.label}</span>
-                <Icon className="w-4 h-4 text-zinc-500 group-hover:text-[#0066FF] transition-colors" />
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">{m.label}</span>
+                <Icon className="w-3.5 h-3.5 text-zinc-500 group-hover:text-[#0066FF] transition-colors" />
               </div>
-              <div className="text-3xl font-bold tracking-tight text-white tabular-nums">{m.value}</div>
-              <div className="text-xs font-mono text-zinc-500 mt-1">{m.meta}</div>
+              <div className="text-2xl font-bold tracking-tight text-white tabular-nums">{m.value}</div>
+              <div className="text-[11px] font-mono text-zinc-500 mt-0.5">{m.meta}</div>
             </button>
           );
         })}
