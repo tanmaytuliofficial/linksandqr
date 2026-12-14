@@ -1,5 +1,9 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, X } from 'lucide-react';
+import { HackLabMark } from './HackLabBrand';
+
+const HACKLAB_INSTA_POST = 'https://www.instagram.com/p/Delyxgxvqz6/';
+const HACKLAB_INSTA_EMBED = 'https://www.instagram.com/p/Delyxgxvqz6/embed';
 
 interface AdSlotProps {
   variant?: 'inline' | 'rail';
@@ -9,9 +13,9 @@ interface AdSlotProps {
 export const AdSlot: React.FC<AdSlotProps> = ({ variant = 'inline', onUpgradeSso }) => {
   if (variant === 'rail') {
     return (
-      <aside className="rounded-2xl border border-white/[0.06] bg-[#080A0F]/80 p-4 space-y-4 sticky top-24">
+      <aside className="rounded-2xl border border-white/[0.06] bg-[#080A0F]/90 p-3.5 space-y-3 sticky top-20">
         <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-zinc-500">
-          <span>Ad</span>
+          <span>HackLab Spotlight</span>
           <button
             type="button"
             onClick={onUpgradeSso}
@@ -21,30 +25,25 @@ export const AdSlot: React.FC<AdSlotProps> = ({ variant = 'inline', onUpgradeSso
           </button>
         </div>
 
-        {/* Google AdSense Vertical / Square Unit Container */}
-        <div className="min-h-[250px] rounded-xl bg-[#050507] border border-white/[0.05] p-4 flex flex-col justify-between">
-          <div className="space-y-2">
-            <span className="inline-block px-2 py-0.5 rounded text-[9px] font-mono uppercase tracking-wider bg-white/[0.04] text-zinc-400">
-              HackRadar
-            </span>
-            <p className="text-sm font-semibold text-white leading-snug">
-              Live hackathon &amp; CTF radar refreshed hourly.
-            </p>
-            <p className="text-xs text-zinc-500 leading-relaxed">
-              Track Devpost, Unstop, Devfolio, and Codeforces in one feed.
-            </p>
-          </div>
-
-          <a
-            href="https://hackradar.pages.dev/"
-            target="_blank"
-            rel="noreferrer"
-            className="mt-4 w-full py-2 px-3 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 text-xs font-medium text-zinc-200 inline-flex items-center justify-center gap-1.5 transition-colors"
-          >
-            <span>Open HackRadar</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
+        <div className="rounded-xl overflow-hidden border border-white/[0.06] bg-[#050507]">
+          <iframe
+            src={HACKLAB_INSTA_EMBED}
+            title="HackLab Instagram"
+            className="w-full h-[360px] border-0"
+            loading="lazy"
+            allow="autoplay; encrypted-media"
+          />
         </div>
+
+        <a
+          href={HACKLAB_INSTA_POST}
+          target="_blank"
+          rel="noreferrer"
+          className="w-full py-2 px-3 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 text-xs font-medium text-zinc-200 inline-flex items-center justify-center gap-1.5 transition-colors"
+        >
+          <span>Open on Instagram</span>
+          <ArrowUpRight className="w-3.5 h-3.5" />
+        </a>
       </aside>
     );
   }
@@ -53,22 +52,21 @@ export const AdSlot: React.FC<AdSlotProps> = ({ variant = 'inline', onUpgradeSso
     <div className="rounded-2xl border border-white/[0.06] bg-[#080A0F]/70 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
         <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 border border-white/10 rounded px-1.5 py-0.5 shrink-0">
-          Ad
+          Spotlight
         </span>
         <p className="text-xs text-zinc-400 truncate">
-          <span className="text-zinc-200 font-medium">HackRadar</span> — Live hackathon &amp; coding contest alerts
-          across platforms.
+          <span className="text-zinc-200 font-medium">HackLab on Instagram</span> — Watch our latest build reel.
         </p>
       </div>
 
       <div className="flex items-center gap-3 shrink-0 text-xs">
         <a
-          href="https://hackradar.pages.dev/"
+          href={HACKLAB_INSTA_POST}
           target="_blank"
           rel="noreferrer"
           className="text-zinc-300 hover:text-white inline-flex items-center gap-1 font-medium"
         >
-          <span>Explore</span>
+          <span>Watch</span>
           <ArrowUpRight className="w-3 h-3" />
         </a>
         <span className="text-zinc-700">•</span>
@@ -79,6 +77,65 @@ export const AdSlot: React.FC<AdSlotProps> = ({ variant = 'inline', onUpgradeSso
         >
           Remove ads with HackLab SSO
         </button>
+      </div>
+    </div>
+  );
+};
+
+interface AdInterstitialModalProps {
+  open: boolean;
+  onClose: () => void;
+  onUpgradeSso: () => void;
+}
+
+export const AdInterstitialModal: React.FC<AdInterstitialModalProps> = ({ open, onClose, onUpgradeSso }) => {
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+      <div className="w-full max-w-md rounded-2xl bg-[#0B0E15] border border-white/10 shadow-2xl overflow-hidden">
+        <div className="px-4 py-3 border-b border-white/[0.07] flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <HackLabMark className="w-4 h-4" />
+            <span className="text-xs font-mono uppercase tracking-wider text-zinc-300">HackLab Spotlight</span>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1 rounded-lg text-zinc-400 hover:text-white cursor-pointer"
+            aria-label="Close"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="p-4 space-y-3">
+          <div className="rounded-xl overflow-hidden border border-white/[0.08] bg-[#050507]">
+            <iframe
+              src={HACKLAB_INSTA_EMBED}
+              title="HackLab Instagram Video"
+              className="w-full h-[390px] border-0"
+              allow="autoplay; encrypted-media"
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <button
+              type="button"
+              onClick={onUpgradeSso}
+              className="px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 text-xs font-medium text-[#38BDF8] cursor-pointer"
+            >
+              Go Ad-Free (SSO)
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 rounded-xl bg-[#0066FF] hover:bg-[#007AFF] text-white text-xs font-semibold cursor-pointer"
+            >
+              Continue
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

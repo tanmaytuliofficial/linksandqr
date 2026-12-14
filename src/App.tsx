@@ -25,7 +25,7 @@ import { QrStudioTab } from './components/QrStudioTab';
 import { PublicHubPage } from './components/PublicHubPage';
 import { LandingPage } from './components/LandingPage';
 import { AuthModal } from './components/AuthModal';
-import { AdSlot } from './components/AdBanner';
+import { AdSlot, AdInterstitialModal } from './components/AdBanner';
 import { HackLabFooter, type InfoRoute } from './components/HackLabFooter';
 import { InfoPages } from './components/InfoPages';
 
@@ -203,6 +203,8 @@ const DashboardShell: React.FC<{
   const [qrPrefill, setQrPrefill] = useState<{ url: string; label: string } | null>(null);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [adModalOpen, setAdModalOpen] = useState(false);
+  const [adShownOnce, setAdShownOnce] = useState(false);
 
   const isGuest = !user;
 
@@ -267,6 +269,10 @@ const DashboardShell: React.FC<{
   const visibleHubs = isGuest ? guestHubs : hubs;
 
   const selectTab = (tab: AppTab) => {
+    if (!user?.adFree && !adShownOnce && tab !== 'overview') {
+      setAdModalOpen(true);
+      setAdShownOnce(true);
+    }
     setActiveTab(tab);
     setSidebarOpen(false);
   };
@@ -541,6 +547,12 @@ const DashboardShell: React.FC<{
           <span>{toast.message}</span>
         </div>
       )}
+
+      <AdInterstitialModal
+        open={adModalOpen && !user?.adFree}
+        onClose={() => setAdModalOpen(false)}
+        onUpgradeSso={onStartSso}
+      />
     </div>
   );
 };
