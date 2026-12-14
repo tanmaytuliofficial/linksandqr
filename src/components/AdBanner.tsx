@@ -19,9 +19,9 @@ export const AdSlot: React.FC<AdSlotProps> = ({ variant = 'inline', onUpgradeSso
           <button
             type="button"
             onClick={onUpgradeSso}
-            className="text-zinc-500 hover:text-[#38BDF8] transition-colors cursor-pointer"
+            className="text-zinc-400 hover:text-[#38BDF8] transition-colors cursor-pointer"
           >
-            Hide via SSO
+            Go Ad-Free
           </button>
         </div>
 
@@ -75,7 +75,7 @@ export const AdSlot: React.FC<AdSlotProps> = ({ variant = 'inline', onUpgradeSso
           onClick={onUpgradeSso}
           className="text-[#38BDF8] hover:text-white font-medium cursor-pointer"
         >
-          Remove ads with HackLab SSO
+          Go Ad-Free • Login with HackLab
         </button>
       </div>
     </div>
@@ -123,9 +123,10 @@ export const AdInterstitialModal: React.FC<AdInterstitialModalProps> = ({ open, 
             <button
               type="button"
               onClick={onUpgradeSso}
-              className="px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 text-xs font-medium text-[#38BDF8] cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 text-xs font-medium text-[#38BDF8] inline-flex items-center gap-2 cursor-pointer"
             >
-              Go Ad-Free (SSO)
+              <HackLabMark className="w-3.5 h-3.5" />
+              <span>Login with HackLab (Ad-Free)</span>
             </button>
             <button
               type="button"

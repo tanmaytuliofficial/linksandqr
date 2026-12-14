@@ -70,6 +70,26 @@ export function App() {
     const search = window.location.search;
     const hashParams = new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash);
     const searchParams = new URLSearchParams(search);
+
+    const shortCode = searchParams.get('short');
+    if (shortCode) {
+      try {
+        const raw = localStorage.getItem('hl_local_links');
+        const list = raw ? (JSON.parse(raw) as Array<{ code: string; target_url: string; clicks: number; is_active: number }>) : [];
+        const match = list.find((l) => l.code === shortCode && l.is_active);
+        if (match) {
+          localStorage.setItem(
+            'hl_local_links',
+            JSON.stringify(list.map((l) => (l.code === shortCode ? { ...l, clicks: l.clicks + 1 } : l)))
+          );
+          window.location.replace(match.target_url);
+          return;
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
     const accessToken = hashParams.get('access_token') || searchParams.get('access_token');
 
     if (accessToken) {
@@ -435,7 +455,7 @@ const DashboardShell: React.FC<{
                   {user.adFree ? <ShieldCheck className="w-3.5 h-3.5" /> : <UserIcon className="w-3.5 h-3.5" />}
                   <span className="hidden sm:inline">{user.name}</span>
                   <span className="hidden sm:inline text-zinc-500">•</span>
-                  <span>{user.adFree ? 'Ad-Free SSO' : 'Free (Ads)'}</span>
+                  <span>{user.adFree ? 'Ad-Free' : 'Free'}</span>
                 </div>
                 <button
                   onClick={onSignOut}

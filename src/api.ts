@@ -241,6 +241,13 @@ export const api = {
         const hubs = readJson<LinkHub[]>(LOCAL_HUBS_KEY, []);
         const found = hubs.find((h) => h.slug === slug);
         if (!found) throw new Error('LinkHub not found');
+        if (track) {
+          found.views += 1;
+          writeJson(
+            LOCAL_HUBS_KEY,
+            hubs.map((h) => (h.id === found.id ? found : h))
+          );
+        }
         return found;
       }
     ),
@@ -422,7 +429,17 @@ export const api = {
   trackHubLinkClick: (linkId: string) =>
     withFallback(
       () => request<{ ok: boolean }>(`/api/hub-links/${linkId}/click`, { method: 'POST' }),
-      () => ({ ok: true })
+      () => {
+        const hubs = readJson<LinkHub[]>(LOCAL_HUBS_KEY, []);
+        writeJson(
+          LOCAL_HUBS_KEY,
+          hubs.map((h) => ({
+            ...h,
+            links: h.links.map((l) => (l.id === linkId ? { ...l, clicks: l.clicks + 1 } : l)),
+          }))
+        );
+        return { ok: true };
+      }
     ),
 
   // QR Codes

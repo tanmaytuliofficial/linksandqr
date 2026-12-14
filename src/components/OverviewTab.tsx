@@ -181,7 +181,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ stats, isGuest, onNavi
               <p className="text-sm font-medium text-zinc-200">History &amp; telemetry require an account</p>
               <p className="text-xs text-zinc-400 max-w-sm">
                 You can still shorten links, build LinkHubs, and export QRs as a guest. Sign in to save history across
-                sessions — or use HackLab SSO for an ad-free workspace.
+                sessions — or login with HackLab for an ad-free workspace.
               </p>
               <button
                 onClick={onOpenAuth}

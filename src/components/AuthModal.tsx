@@ -96,7 +96,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthSucce
             <p className="text-xs text-zinc-400">
               {mode === 'login'
                 ? 'Sign in to access your saved links, hubs, and QR presets.'
-                : 'Normal accounts save history (ad-supported). Use HackLab SSO for ad-free.'}
+                : 'Normal accounts save history (with ads). Login with HackLab for ad-free.'}
             </p>
           </div>
 
@@ -157,14 +157,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthSucce
             <span className="flex-1 h-px bg-white/[0.08]" />
           </div>
 
-          {/* Continue with HackLab (with Logo) */}
+          {/* Login with HackLab (with Logo) */}
           <button
             type="button"
             onClick={onStartSso}
             className="w-full py-3 px-4 rounded-xl bg-[#0C0F16] hover:bg-[#131823] border border-white/10 hover:border-[#0066FF]/50 text-white text-sm font-semibold flex items-center justify-center gap-2.5 transition-all cursor-pointer"
           >
             <HackLabMark className="w-4 h-4" />
-            <span>Continue with HackLab</span>
+            <span>Login with HackLab</span>
             <span className="ml-1 px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-wider bg-[#0066FF]/20 text-[#38BDF8] border border-[#0066FF]/35">
               Ad-Free
             </span>

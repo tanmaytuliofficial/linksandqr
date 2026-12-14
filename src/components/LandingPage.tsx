@@ -177,7 +177,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   className="px-5 py-3.5 rounded-xl bg-[#0C0F16] hover:bg-[#131823] border border-white/10 text-white text-sm font-semibold transition-colors flex items-center gap-2.5 cursor-pointer"
                 >
                   <HackLabMark className="w-4 h-4" />
-                  <span>{user ? 'Open My History' : 'Continue with HackLab SSO'}</span>
+                  <span>{user ? 'Open My History' : 'Login with HackLab'}</span>
                 </button>
               </div>
             </div>
@@ -540,7 +540,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 },
                 {
                   q: 'How do I remove ads in the workspace?',
-                  a: 'Click "Continue with HackLab SSO" to sign in with your HackLab community account. All HackLab SSO accounts enjoy an ad-free workspace.',
+                  a: 'Click "Login with HackLab" to sign in with your HackLab community account. All HackLab accounts enjoy an ad-free workspace.',
                 },
                 {
                   q: 'What QR formats and payloads are supported?',

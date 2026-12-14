@@ -289,7 +289,19 @@ export const QrStudioTab: React.FC<QrStudioTabProps> = ({
     onToast('Downloaded SVG QR code');
   };
 
-  const handleCopyPayload = () => {
+  const handleCopyQrImage = async () => {
+    const canvas = canvasWrapRef.current?.querySelector('canvas');
+    if (!canvas) return;
+    try {
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (blob && typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        onToast('Copied QR image to clipboard');
+        return;
+      }
+    } catch {
+      // Fallback to payload copy
+    }
     navigator.clipboard.writeText(computedPayload);
     onToast('Copied QR payload text');
   };
@@ -993,9 +1005,9 @@ export const QrStudioTab: React.FC<QrStudioTabProps> = ({
             </button>
             <button
               type="button"
-              onClick={handleCopyPayload}
+              onClick={handleCopyQrImage}
               className="p-2.5 rounded-xl bg-[#050507] hover:bg-[#131823] border border-white/10 text-zinc-300 hover:text-white cursor-pointer"
-              title="Copy QR payload"
+              title="Copy QR image"
             >
               <Copy className="w-4 h-4" />
             </button>
