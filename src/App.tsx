@@ -28,6 +28,7 @@ import { AuthModal } from './components/AuthModal';
 import { AdSlot, AdInterstitialModal } from './components/AdBanner';
 import { HackLabFooter, type InfoRoute } from './components/HackLabFooter';
 import { InfoPages } from './components/InfoPages';
+import { HackLabBuddy } from './components/HackLabBuddy';
 
 const HACKLAB_SSO_URL = import.meta.env.VITE_HACKLAB_SSO_URL || 'https://hacklab-5tg.pages.dev/sso';
 
@@ -175,6 +176,12 @@ export function App() {
           onClose={() => setAuthModalOpen(false)}
           onAuthSuccess={handleAuthSuccess}
           onStartSso={startHackLabSso}
+        />
+        <HackLabBuddy
+          onNavigateTab={(tab) => {
+            setInitialTab(tab);
+            setEntered(true);
+          }}
         />
       </>
     );
@@ -573,6 +580,7 @@ const DashboardShell: React.FC<{
         onClose={() => setAdModalOpen(false)}
         onUpgradeSso={onStartSso}
       />
+      <HackLabBuddy onNavigateTab={(tab) => selectTab(tab)} />
     </div>
   );
 };
