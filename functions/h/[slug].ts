@@ -44,27 +44,31 @@ export const onRequestGet = async (context: {
       const ogTitle = escapeAttr(`${hub.title} (${hub.handle}) | HackLab LinkHub`);
       const ogDesc = escapeAttr(hub.bio || `Check out ${hub.title}'s links on HackLab Link & QR.`);
       const ogUrl = escapeAttr(`${url.origin}/h/${slug}`);
-      const ogImage = escapeAttr(`${url.origin}/api/og/hub/${slug}`);
 
-      const metaBlock = `
-    <title>${ogTitle}</title>
+      // Strip existing title, description, og:*, and twitter:* tags to avoid duplicates
+      html = html
+        .replace(/<title>[\s\S]*?<\/title>/gi, '')
+        .replace(/<meta\s+name=["']description["'][\s\S]*?>/gi, '')
+        .replace(/<meta\s+property=["']og:[^"']+["'][\s\S]*?>/gi, '')
+        .replace(/<meta\s+name=["']twitter:[^"']+["'][\s\S]*?>/gi, '');
+
+      const metaBlock = `<title>${ogTitle}</title>
     <meta name="description" content="${ogDesc}" />
+    <meta property="og:site_name" content="HackLab LinkHub" />
     <meta property="og:title" content="${ogTitle}" />
     <meta property="og:description" content="${ogDesc}" />
     <meta property="og:url" content="${ogUrl}" />
-    <meta property="og:image" content="${ogImage}" />
     <meta property="og:type" content="profile" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="${ogTitle}" />
-    <meta name="twitter:description" content="${ogDesc}" />
-    <meta name="twitter:image" content="${ogImage}" />`;
+    <meta name="twitter:description" content="${ogDesc}" />`;
 
-      html = html.replace(/<title>[\s\S]*?<\/title>/i, metaBlock);
+      html = html.replace('<head>', `<head>\n    ${metaBlock}`);
     }
   }
 
   return new Response(html, {
     status: 200,
-    headers: { 'Content-Type': 'text/html; charset=utf-8' },
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' },
   });
 };
