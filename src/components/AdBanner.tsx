@@ -174,7 +174,52 @@ interface AdInterstitialModalProps {
 }
 
 export const AdInterstitialModal: React.FC<AdInterstitialModalProps> = ({ open, onClose, onUpgradeSso }) => {
+  const [servedAd, setServedAd] = useState<ServedAd | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    const fetchAd = async () => {
+      try {
+        for (const placement of ['spotlight_popup', 'in_feed']) {
+          const res = await fetch(`${HACKLAB_ADS_API}/api/serve`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ appId: 'linksandqr', placement, limit: 1 }),
+          });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (data?.ads?.[0]) {
+            if (!cancelled) setServedAd(data.ads[0] as ServedAd);
+            return;
+          }
+        }
+      } catch {
+        // Fallback to HackLab Spotlight when HackLab Ads server is offline
+      }
+    };
+    fetchAd();
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
   if (!open) return null;
+
+  const trackClick = () => {
+    if (!servedAd) return;
+    fetch(`${HACKLAB_ADS_API}/api/track/click`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        adId: servedAd.adId,
+        impressionId: servedAd.impressionId,
+        placement: 'spotlight_popup',
+        appId: 'linksandqr',
+      }),
+    }).catch(() => {});
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
@@ -182,7 +227,9 @@ export const AdInterstitialModal: React.FC<AdInterstitialModalProps> = ({ open, 
         <div className="px-4 py-3 border-b border-white/[0.07] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <HackLabMark className="w-4 h-4" />
-            <span className="text-xs font-mono uppercase tracking-wider text-zinc-300">HackLab Spotlight</span>
+            <span className="text-xs font-mono uppercase tracking-wider text-zinc-300">
+              {servedAd ? `${servedAd.advertiser} • ${servedAd.badgeText}` : 'HackLab Spotlight'}
+            </span>
           </div>
           <button
             type="button"
@@ -195,14 +242,34 @@ export const AdInterstitialModal: React.FC<AdInterstitialModalProps> = ({ open, 
         </div>
 
         <div className="p-4 space-y-3">
-          <div className="rounded-xl overflow-hidden border border-white/[0.08] bg-[#050507]">
-            <iframe
-              src={HACKLAB_INSTA_EMBED}
-              title="HackLab Instagram Video"
-              className="w-full h-[390px] border-0"
-              allow="autoplay; encrypted-media"
-            />
-          </div>
+          {servedAd ? (
+            <div className="rounded-xl bg-[#050507] border border-white/[0.08] p-5 space-y-4">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-[#38BDF8]">
+                {servedAd.advertiser}
+              </div>
+              <div className="text-lg font-bold text-white leading-snug">{servedAd.headline}</div>
+              <p className="text-sm text-zinc-300 leading-relaxed">{servedAd.primaryText}</p>
+              <a
+                href={servedAd.destinationUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={trackClick}
+                className="w-full py-2.5 px-4 rounded-xl bg-[#0066FF] hover:bg-[#007AFF] text-sm font-semibold text-white inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                <span>{servedAd.ctaLabel}</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </a>
+            </div>
+          ) : (
+            <div className="rounded-xl overflow-hidden border border-white/[0.08] bg-[#050507]">
+              <iframe
+                src={HACKLAB_INSTA_EMBED}
+                title="HackLab Instagram Video"
+                className="w-full h-[390px] border-0"
+                allow="autoplay; encrypted-media"
+              />
+            </div>
+          )}
 
           <div className="flex items-center justify-between gap-2 pt-1">
             <button
