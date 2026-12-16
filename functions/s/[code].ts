@@ -20,191 +20,164 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function renderAnimatedRedirectHtml(targetUrl: string, code: string): Response {
+function renderAnimatedRedirectHtml(targetUrl: string, _code: string): Response {
   const safeUrl = escapeHtml(targetUrl);
-  const safeCode = escapeHtml(code);
   const jsonUrl = JSON.stringify(targetUrl);
-  let host = targetUrl;
-  try {
-    host = new URL(targetUrl).hostname;
-  } catch {
-    // keep raw
-  }
 
   const html = `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Redirecting via HackLab...</title>
-    <noscript><meta http-equiv="refresh" content="5;url=${safeUrl}" /></noscript>
+    <title>Powered by HackLab</title>
+    <noscript><meta http-equiv="refresh" content="3;url=${safeUrl}" /></noscript>
     <style>
       * { box-sizing: border-box; margin: 0; padding: 0; }
-      body {
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        background: #050507;
-        background-image: radial-gradient(ellipse 75% 45% at 50% 0%, rgba(0, 102, 255, 0.18), transparent 70%);
-        color: #f4f4f5;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        padding: 20px;
-      }
-      .card {
-        width: 100%;
-        max-width: 420px;
-        background: linear-gradient(180deg, rgba(14, 17, 25, 0.96), rgba(9, 11, 16, 0.98));
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 24px;
-        padding: 36px 28px;
-        text-align: center;
-        box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.8), 0 0 50px -18px rgba(0, 102, 255, 0.45);
-      }
-      .logo-wrap {
-        position: relative;
-        width: 84px;
-        height: 84px;
-        margin: 0 auto 22px;
-        display: grid;
-        place-items: center;
-      }
-      .ring {
-        position: absolute;
-        inset: -6px;
-        border-radius: 24px;
-        border: 2px solid transparent;
-        border-top-color: #0066ff;
-        border-right-color: #38bdf8;
-        animation: spin 1.6s linear infinite;
-      }
-      .logo-box {
-        width: 76px;
-        height: 76px;
-        border-radius: 20px;
-        background: #080a0f;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        display: grid;
-        place-items: center;
-        animation: pulseLogo 2.2s ease-in-out infinite;
-      }
-      @keyframes spin {
-        to { transform: rotate(360deg); }
-      }
-      @keyframes pulseLogo {
-        0%, 100% { transform: scale(1); box-shadow: 0 0 24px -6px rgba(0, 102, 255, 0.45); }
-        50% { transform: scale(1.05); box-shadow: 0 0 38px -4px rgba(56, 189, 248, 0.65); }
-      }
-      .pill {
-        display: inline-block;
-        padding: 4px 10px;
-        border-radius: 999px;
-        font-size: 10px;
-        font-family: ui-monospace, monospace;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: #38bdf8;
-        background: rgba(0, 102, 255, 0.14);
-        border: 1px solid rgba(0, 102, 255, 0.35);
-        margin-bottom: 12px;
-      }
-      h1 {
-        font-size: 20px;
-        font-weight: 700;
-        margin-bottom: 6px;
-      }
-      .dest {
-        font-size: 13px;
-        color: #9ca3af;
-        font-family: ui-monospace, monospace;
-        word-break: break-all;
-        margin-bottom: 22px;
-      }
-      .bar-track {
-        width: 100%;
-        height: 6px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.08);
-        overflow: hidden;
-        margin-bottom: 12px;
-      }
-      .bar-fill {
+      html, body {
         height: 100%;
-        width: 0%;
+        background: #050507;
+        color: #f4f4f5;
+        font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        overflow: hidden;
+      }
+      body {
+        display: grid;
+        place-items: center;
+        position: relative;
+      }
+      .glow {
+        position: fixed;
+        width: 440px;
+        height: 440px;
         border-radius: 999px;
-        background: linear-gradient(90deg, #0066ff, #38bdf8);
-        animation: fillBar 5s linear forwards;
+        background: radial-gradient(circle, rgba(0, 102, 255, 0.24) 0%, rgba(0, 166, 255, 0.06) 45%, transparent 72%);
+        filter: blur(28px);
+        animation: breathe 2.4s ease-in-out infinite;
+        pointer-events: none;
       }
-      @keyframes fillBar {
-        from { width: 0%; }
-        to { width: 100%; }
+      .stage {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        text-align: center;
+        padding: 24px;
+        animation: enter 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
       }
-      .meta {
-        font-size: 12px;
-        color: #9ca3af;
-        font-family: ui-monospace, monospace;
-        margin-bottom: 20px;
-      }
-      .btn {
-        display: inline-block;
-        padding: 10px 18px;
-        border-radius: 12px;
-        background: #0066ff;
-        color: #ffffff;
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: 600;
-        transition: background 0.15s ease;
-      }
-      .btn:hover { background: #007aff; }
-      .brand-foot {
-        margin-top: 22px;
-        font-size: 10px;
-        font-family: ui-monospace, monospace;
-        letter-spacing: 0.18em;
-        color: #6b7280;
+      .kicker {
+        font-size: 11px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        letter-spacing: 0.28em;
         text-transform: uppercase;
+        color: #71717a;
+        opacity: 0;
+        animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+      }
+      .lockup {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        padding: 4px 8px;
+        overflow: hidden;
+      }
+      .lockup::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -60%;
+        width: 45%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+        transform: skewX(-20deg);
+        animation: sweep 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+      }
+      .mark {
+        width: 44px;
+        height: 44px;
+        filter: drop-shadow(0 0 22px rgba(0, 102, 255, 0.55));
+        animation: popMark 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      .wordmark {
+        height: 18px;
+        width: auto;
+      }
+      .dots {
+        display: inline-flex;
+        gap: 6px;
+        margin-top: 2px;
+        opacity: 0;
+        animation: fadeUp 0.4s ease 0.25s forwards;
+      }
+      .dots span {
+        width: 5px;
+        height: 5px;
+        border-radius: 999px;
+        background: #0066ff;
+        animation: dotPulse 0.9s ease-in-out infinite;
+      }
+      .dots span:nth-child(2) { animation-delay: 0.15s; background: #38bdf8; }
+      .dots span:nth-child(3) { animation-delay: 0.3s; }
+
+      @keyframes enter {
+        from { opacity: 0; transform: translateY(8px) scale(0.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes popMark {
+        0% { transform: scale(0.84); }
+        60% { transform: scale(1.06); }
+        100% { transform: scale(1); }
+      }
+      @keyframes sweep {
+        from { left: -60%; }
+        to { left: 140%; }
+      }
+      @keyframes breathe {
+        0%, 100% { transform: scale(0.95); opacity: 0.75; }
+        50% { transform: scale(1.08); opacity: 1; }
+      }
+      @keyframes dotPulse {
+        0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
+        40% { opacity: 1; transform: scale(1.2); }
       }
     </style>
   </head>
   <body>
-    <div class="card">
-      <div class="logo-wrap">
-        <div class="ring"></div>
-        <div class="logo-box">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="44" height="44" fill="none">
-            <rect x="14" y="11" width="23" height="78" fill="#FFFFFF" />
-            <rect x="63" y="11" width="23" height="78" fill="#FFFFFF" />
-            <path d="M 37 10 L 47.5 10 L 47.5 38 C 47.5 44.5 50 47 56.5 47 L 65.5 47 C 75.5 47 82 51.5 85 59 L 49.5 59 C 41.5 59 37 55 37 47.5 Z" fill="#0066FF" />
-            <path d="M 38.5 50.5 C 40.5 56 44.5 58.2 50 58.2 L 84 58.2" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" />
-          </svg>
-        </div>
+    <div class="glow"></div>
+    <div class="stage">
+      <div class="kicker">This link is powered by</div>
+      <div class="lockup">
+        <svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+          <rect x="14" y="11" width="23" height="78" fill="#FFFFFF" />
+          <rect x="63" y="11" width="23" height="78" fill="#FFFFFF" />
+          <path d="M 37 10 L 47.5 10 L 47.5 38 C 47.5 44.5 50 47 56.5 47 L 65.5 47 C 75.5 47 82 51.5 85 59 L 49.5 59 C 41.5 59 37 55 37 47.5 Z" fill="#0066FF" />
+          <path d="M 38.5 50.5 C 40.5 56 44.5 58.2 50 58.2 L 84 58.2" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 324 26" fill="none" aria-label="HACKLAB">
+          <g stroke="#FFFFFF" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 4 5 V 21 M 24 5 V 21 M 4 13 H 24" />
+            <path d="M 52 21 L 63 5 L 74 21" />
+            <path d="M 123 7.5 C 120.5 5.6 116.5 5 112.5 5 C 105.5 5 102 8.2 102 13 C 102 17.8 105.5 21 112.5 21 C 116.5 21 120.5 20.4 123 18.5" />
+            <path d="M 152 5 V 21 M 172 5 L 152.5 13.2 M 157 11.5 L 173 21" />
+            <path d="M 201 5 V 21 H 221" />
+            <path d="M 248 21 L 259 5 L 270 21" />
+            <path d="M 298 5 V 21 M 298 5 H 311 C 315.5 5 317.5 6.8 317.5 9 C 317.5 11.2 315.5 12.8 311 12.8 H 298 M 311 12.8 C 316 12.8 318.5 14.5 318.5 17 C 318.5 19.5 316 21 311 21 H 298" />
+          </g>
+        </svg>
       </div>
-
-      <div class="pill">HACKLAB LINK • /s/${safeCode}</div>
-      <h1>Taking you to ${escapeHtml(host)}</h1>
-      <p class="dest">${safeUrl}</p>
-
-      <div class="bar-track"><div class="bar-fill"></div></div>
-      <div class="meta">Redirecting in <span id="sec">5</span>s...</div>
-
-      <a class="btn" href="${safeUrl}">Open Now &rarr;</a>
-      <div class="brand-foot">Powered by HackLab Link &amp; QR</div>
+      <div class="dots"><span></span><span></span><span></span></div>
     </div>
 
     <script>
-      (function () {
-        var target = ${jsonUrl};
-        var left = 5;
-        var el = document.getElementById('sec');
-        var t = setInterval(function () {
-          left -= 1;
-          if (el && left >= 0) el.textContent = String(left);
-          if (left <= 0) {
-            clearInterval(t);
-            window.location.replace(target);
-          }
-        }, 1000);
-      })();
+      setTimeout(function () {
+        window.location.replace(${jsonUrl});
+      }, 3200);
     </script>
   </body>
 </html>`;
