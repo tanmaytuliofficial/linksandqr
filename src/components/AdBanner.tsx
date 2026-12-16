@@ -7,13 +7,14 @@ const HACKLAB_INSTA_EMBED = 'https://www.instagram.com/p/Delyxgxvqz6/embed';
 const HACKLAB_ADS_API = import.meta.env.VITE_HACKLAB_ADS_URL || 'http://localhost:4100';
 
 interface ServedAd {
-  id: string;
+  adId: string;
+  impressionId: string;
   headline: string;
   primaryText: string;
   ctaLabel: string;
-  clickUrl: string;
+  destinationUrl: string;
   badgeText: string;
-  businessName: string;
+  advertiser: string;
 }
 
 interface AdSlotProps {
@@ -49,6 +50,23 @@ export const AdSlot: React.FC<AdSlotProps> = ({ variant = 'inline', onUpgradeSso
     };
   }, [variant]);
 
+  const placement = variant === 'rail' ? 'sidebar_card' : 'in_feed';
+
+  const trackClick = () => {
+    if (!servedAd) return;
+    fetch(`${HACKLAB_ADS_API}/api/track/click`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        adId: servedAd.adId,
+        impressionId: servedAd.impressionId,
+        placement,
+        appId: 'linksandqr',
+      }),
+    }).catch(() => {});
+  };
+
   if (variant === 'rail') {
     return (
       <aside className="rounded-2xl border border-white/[0.06] bg-[#080A0F]/90 p-3.5 space-y-3 sticky top-20">
@@ -65,13 +83,14 @@ export const AdSlot: React.FC<AdSlotProps> = ({ variant = 'inline', onUpgradeSso
 
         {servedAd ? (
           <div className="rounded-xl bg-[#050507] border border-white/[0.06] p-4 space-y-3">
-            <div className="text-[10px] font-mono text-[#38BDF8] uppercase">{servedAd.businessName}</div>
+            <div className="text-[10px] font-mono text-[#38BDF8] uppercase">{servedAd.advertiser}</div>
             <div className="text-sm font-bold text-white leading-snug">{servedAd.headline}</div>
             <p className="text-xs text-zinc-400 leading-relaxed">{servedAd.primaryText}</p>
             <a
-              href={servedAd.clickUrl}
+              href={servedAd.destinationUrl}
               target="_blank"
               rel="noreferrer"
+              onClick={trackClick}
               className="w-full py-2 px-3 rounded-lg bg-[#0066FF] hover:bg-[#007AFF] text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 transition-colors"
             >
               <span>{servedAd.ctaLabel}</span>
@@ -126,9 +145,10 @@ export const AdSlot: React.FC<AdSlotProps> = ({ variant = 'inline', onUpgradeSso
 
       <div className="flex items-center gap-3 shrink-0 text-xs">
         <a
-          href={servedAd ? servedAd.clickUrl : HACKLAB_INSTA_POST}
+          href={servedAd ? servedAd.destinationUrl : HACKLAB_INSTA_POST}
           target="_blank"
           rel="noreferrer"
+          onClick={servedAd ? trackClick : undefined}
           className="text-zinc-300 hover:text-white inline-flex items-center gap-1 font-medium"
         >
           <span>{servedAd ? servedAd.ctaLabel : 'Watch'}</span>
