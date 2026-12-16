@@ -93,31 +93,40 @@ export const HackLabFooter: React.FC<HackLabFooterProps> = ({
                 {onNavigateTool && (
                   <>
                     <li>
-                      <button
-                        type="button"
-                        onClick={() => onNavigateTool('hubs')}
-                        className="hover:text-white transition-colors cursor-pointer"
+                      <a
+                        href="/linkhub"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigateTool('hubs');
+                        }}
+                        className="hover:text-white transition-colors"
                       >
-                        LinkHubs
-                      </button>
+                        Free LinkHub Builder
+                      </a>
                     </li>
                     <li>
-                      <button
-                        type="button"
-                        onClick={() => onNavigateTool('shortener')}
-                        className="hover:text-white transition-colors cursor-pointer"
+                      <a
+                        href="/link-shortener"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigateTool('shortener');
+                        }}
+                        className="hover:text-white transition-colors"
                       >
-                        Link Shortener
-                      </button>
+                        Free Link Shortener
+                      </a>
                     </li>
                     <li>
-                      <button
-                        type="button"
-                        onClick={() => onNavigateTool('qr')}
-                        className="hover:text-white transition-colors cursor-pointer"
+                      <a
+                        href="/qr-generator"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigateTool('qr');
+                        }}
+                        className="hover:text-white transition-colors"
                       >
-                        QR Studio
-                      </button>
+                        Free QR Code Generator
+                      </a>
                     </li>
                   </>
                 )}

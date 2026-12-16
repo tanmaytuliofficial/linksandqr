@@ -40,16 +40,67 @@ function getInitialInfoRoute(pathname: string): InfoRoute | null {
   return null;
 }
 
+function getInitialToolRoute(pathname: string): AppTab | null {
+  if (pathname === '/qr-generator') return 'qr';
+  if (pathname === '/link-shortener') return 'shortener';
+  if (pathname === '/linkhub') return 'hubs';
+  return null;
+}
+
+const ROUTE_SEO: Record<string, { title: string; desc: string }> = {
+  home: {
+    title: 'Free QR Code Generator, Link Shortener & LinkHub | HackLab Link & QR',
+    desc: 'Free QR code generator (URL, UPI, Wi-Fi, vCard, WhatsApp in PNG/SVG), fast link shortener with click tracking, and custom LinkHub link-in-bio pages.',
+  },
+  qr: {
+    title: 'Free QR Code Generator (URL, UPI, Wi-Fi, PNG/SVG) | HackLab',
+    desc: 'Generate free custom QR codes for URLs, UPI payments, Wi-Fi, WhatsApp, SMS, vCards & more. Export in PNG, JPEG, WebP, or vector SVG.',
+  },
+  shortener: {
+    title: 'Free URL & Link Shortener with Click Tracking | HackLab',
+    desc: 'Shorten long URLs into clean custom /s/code links for free with real-time click analytics and HackLab branded redirects.',
+  },
+  hubs: {
+    title: 'Free LinkHub — Link-in-Bio Page Builder | HackLab',
+    desc: 'Create a free custom /h/slug LinkHub page for all your social links, projects, and events with live mobile preview.',
+  },
+  about: {
+    title: 'About HackLab Link & QR Utility',
+    desc: 'Learn how HackLab builds free developer tools including LinkHubs, URL Shortener, and QR Code Studio.',
+  },
+  privacy: {
+    title: 'Privacy Policy | HackLab Link & QR',
+    desc: 'Privacy Policy for HackLab Link & QR Utility covering Guest Mode, accounts, analytics, and advertising.',
+  },
+  terms: {
+    title: 'Terms of Service | HackLab Link & QR',
+    desc: 'Terms of Service and acceptable use policy for HackLab Link & QR Utility.',
+  },
+  contact: {
+    title: 'Contact Us | HackLab Link & QR',
+    desc: 'Contact the HackLab team for support, feedback, or link takedown requests.',
+  },
+};
+
 export function App() {
   const pathname = window.location.pathname;
   const hubMatch = pathname.match(/^\/h\/([a-zA-Z0-9-_]+)/);
+  const initialTool = getInitialToolRoute(pathname);
 
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [entered, setEntered] = useState(false);
-  const [initialTab, setInitialTab] = useState<AppTab>('overview');
+  const [entered, setEntered] = useState(Boolean(initialTool));
+  const [initialTab, setInitialTab] = useState<AppTab>(initialTool ?? 'overview');
   const [infoRoute, setInfoRoute] = useState<InfoRoute | null>(() => getInitialInfoRoute(pathname));
   const [authModalOpen, setAuthModalOpen] = useState(false);
+
+  useEffect(() => {
+    const key = infoRoute ? infoRoute : entered ? initialTab : 'home';
+    const meta = ROUTE_SEO[key] ?? ROUTE_SEO.home;
+    document.title = meta.title;
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) descEl.setAttribute('content', meta.desc);
+  }, [infoRoute, entered, initialTab]);
 
   const navigateInfo = useCallback((route: InfoRoute | null) => {
     setInfoRoute(route);

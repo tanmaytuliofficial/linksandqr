@@ -3,18 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HackLab Link &amp; QR Utility — LinkHubs, URL Shortener &amp; QR Code Studio</title>
+    <title>Free QR Code Generator, Link Shortener &amp; LinkHub | HackLab Link &amp; QR</title>
     <meta
       name="description"
-      content="HackLab Link & QR Utility lets builders, chapters, and teams create branded LinkHubs (/h/slug), fast 302 short links (/s/code) with click analytics, and 12 types of custom QR codes in PNG, JPEG, WebP, and SVG."
+      content="Free QR code generator (URL, UPI, Wi-Fi, vCard, WhatsApp in PNG/SVG), fast link shortener with click tracking, and custom LinkHub link-in-bio pages — 100% free by HackLab."
     />
-    <meta name="robots" content="index, follow" />
-    <meta property="og:title" content="HackLab Link & QR Utility" />
+    <meta
+      name="keywords"
+      content="free qr code generator, qr generator, link shortener, free url shortener, linkhub, link in bio, upi qr code generator, wifi qr code, svg qr code, hacklab"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://linksandqr.pages.dev/" />
+
+    <!-- OpenGraph -->
+    <meta property="og:site_name" content="HackLab Link & QR" />
+    <meta property="og:title" content="Free QR Code Generator, Link Shortener & LinkHub | HackLab" />
     <meta
       property="og:description"
-      content="Build branded LinkHubs, instant short redirects, and 12-type custom QR codes with PNG, JPEG, WebP, and SVG export."
+      content="Generate 12 types of custom QR codes (PNG, JPEG, WebP, SVG), shorten links with live click stats, and build branded LinkHub pages for free."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://linksandqr.pages.dev/" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Free QR Code Generator, Link Shortener & LinkHub | HackLab" />
+    <meta
+      name="twitter:description"
+      content="Free QR generator (12 types), URL shortener, and LinkHub builder by HackLab."
+    />
+
     <link rel="icon" type="image/svg+xml" href="/hacklab-mark.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,6 +40,77 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Structured Data: SoftwareApplication + FAQPage -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "HackLab Link & QR Utility",
+            "url": "https://linksandqr.pages.dev/",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "description": "Free online QR code generator (12 payload types including URL, UPI, Wi-Fi, vCard, WhatsApp), custom URL link shortener with click tracking, and LinkHub link-in-bio builder.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "INR"
+            },
+            "featureList": [
+              "Free QR Code Generator with PNG, JPEG, WebP and SVG export",
+              "12 QR Types: URL, Text, Email, SMS, Phone, WhatsApp, Wi-Fi, Contact vCard, Location, Calendar, UPI Payment, Crypto",
+              "Free Custom URL Link Shortener with Click Tracking",
+              "Free LinkHub Link-in-Bio Page Builder"
+            ],
+            "creator": {
+              "@type": "Organization",
+              "name": "HackLab",
+              "url": "https://hacklab-5tg.pages.dev/"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Do I need an account to shorten a link or make a QR?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. You can use the Link Shortener, LinkHubs, and QR Studio immediately as a guest for free. Signing in is only required if you want to save and manage your history across sessions."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What QR formats and payloads are supported?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "QR Studio supports 12 payload types: Text, URL, Email, SMS, Phone, WhatsApp, Wi-Fi, Contact (vCard), Location coordinates, Calendar events, Indian UPI payments, and Crypto addresses (BTC, ETH, SOL), with PNG, JPEG, WebP, and vector SVG export."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I remove ads in the workspace?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Click Login with HackLab to sign in with your HackLab community account. All HackLab accounts enjoy an ad-free workspace."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Are short links and LinkHubs permanent?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes, every short link and LinkHub is saved and works across devices. Logged-in owners can pause, edit, or delete their links anytime."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body class="bg-[#050507] text-[#F4F4F5] antialiased selection:bg-[#0066FF]/30 selection:text-white">
     <div id="root"></div>
