@@ -155,6 +155,10 @@ export const api = {
         const links = readJson<ShortLink[]>(LOCAL_LINKS_KEY, []);
         const hubs = readJson<LinkHub[]>(LOCAL_HUBS_KEY, []);
         const qrs = readJson<QrCodePreset[]>(LOCAL_QRS_KEY, []);
+        const dayMap = new Map<string, number>();
+        for (let i = 6; i >= 0; i--) {
+          dayMap.set(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10), 0);
+        }
         return {
           shortLinks: links.length,
           shortClicks: links.reduce((a, b) => a + b.clicks, 0),
@@ -163,6 +167,9 @@ export const api = {
           hubClicks: hubs.reduce((a, h) => a + h.links.reduce((x, l) => x + l.clicks, 0), 0),
           savedQrs: qrs.length,
           recentClicks: [],
+          dailyClicks: Array.from(dayMap.entries()).map(([day, count]) => ({ day, count })),
+          deviceSplit: { mobile: 0, desktop: links.reduce((a, b) => a + b.clicks, 0) },
+          topReferrers: links.length ? [{ referrer: 'Direct', count: links.reduce((a, b) => a + b.clicks, 0) }] : [],
         };
       }
     ),
@@ -174,7 +181,15 @@ export const api = {
       () => readJson<ShortLink[]>(LOCAL_LINKS_KEY, [])
     ),
 
-  createLink: (payload: { title?: string; target_url: string; code?: string; tags?: string }) =>
+  createLink: (payload: {
+    title?: string;
+    target_url: string;
+    code?: string;
+    tags?: string;
+    password?: string;
+    expires_at?: string;
+    max_clicks?: number;
+  }) =>
     withFallback(
       () => request<ShortLink>('/api/links', { method: 'POST', body: JSON.stringify(payload) }),
       () => {
@@ -188,6 +203,9 @@ export const api = {
           clicks: 0,
           is_active: 1,
           tags: payload.tags || '',
+          has_password: Boolean(payload.password),
+          expires_at: payload.expires_at || null,
+          max_clicks: payload.max_clicks || null,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         };
@@ -297,6 +315,8 @@ export const api = {
       theme: string;
       accent_color: string;
       avatar_text: string;
+      social_links: string;
+      button_style: string;
       is_published: boolean;
     }>
   ) =>
@@ -310,6 +330,7 @@ export const api = {
                 ...h,
                 ...payload,
                 theme: (payload.theme as LinkHub['theme']) ?? h.theme,
+                button_style: (payload.button_style as LinkHub['button_style']) ?? h.button_style,
                 is_published: payload.is_published === undefined ? h.is_published : payload.is_published ? 1 : 0,
               }
             : h

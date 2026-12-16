@@ -10,6 +10,9 @@ import {
   Plus,
   BarChart3,
   Tag,
+  Lock,
+  Clock,
+  ChevronDown,
 } from 'lucide-react';
 import type { ShortLink } from '../types';
 import { api } from '../api';
@@ -37,6 +40,10 @@ export const LinkShortenerTab: React.FC<LinkShortenerTabProps> = ({
   const [customCode, setCustomCode] = useState('');
   const [title, setTitle] = useState('');
   const [tags, setTags] = useState('');
+  const [showProtection, setShowProtection] = useState(false);
+  const [password, setPassword] = useState('');
+  const [expiresAt, setExpiresAt] = useState('');
+  const [maxClicks, setMaxClicks] = useState('');
   const [search, setSearch] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -52,11 +59,17 @@ export const LinkShortenerTab: React.FC<LinkShortenerTabProps> = ({
         code: customCode.trim() || undefined,
         title: title.trim() || undefined,
         tags: tags.trim() || undefined,
+        password: password.trim() || undefined,
+        expires_at: expiresAt || undefined,
+        max_clicks: maxClicks ? Number(maxClicks) : undefined,
       });
       setTargetUrl('');
       setCustomCode('');
       setTitle('');
       setTags('');
+      setPassword('');
+      setExpiresAt('');
+      setMaxClicks('');
       if (isGuest) {
         onGuestCreated(created);
       } else {
@@ -179,6 +192,54 @@ export const LinkShortenerTab: React.FC<LinkShortenerTabProps> = ({
             />
           </div>
 
+          <div className="pt-1 border-t border-white/[0.06]">
+            <button
+              type="button"
+              onClick={() => setShowProtection((v) => !v)}
+              className="w-full flex items-center justify-between text-xs font-mono text-zinc-400 hover:text-white py-1 cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-[#38BDF8]" />
+                <span>Protection &amp; Expiry (Optional)</span>
+              </span>
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showProtection ? 'rotate-180' : ''}`} />
+            </button>
+
+            {showProtection && (
+              <div className="space-y-2.5 pt-2.5">
+                <input
+                  type="password"
+                  placeholder="Access PIN / Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-[#050507] border border-[#1B2232] focus:border-[#0066FF] outline-none text-xs text-white placeholder:text-zinc-600"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[10px] font-mono text-zinc-500 mb-1">Expires At</label>
+                    <input
+                      type="datetime-local"
+                      value={expiresAt}
+                      onChange={(e) => setExpiresAt(e.target.value)}
+                      className="w-full px-2.5 py-2 rounded-xl bg-[#050507] border border-[#1B2232] text-[11px] text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-mono text-zinc-500 mb-1">Max Clicks</label>
+                    <input
+                      type="number"
+                      min={1}
+                      placeholder="e.g. 100"
+                      value={maxClicks}
+                      onChange={(e) => setMaxClicks(e.target.value)}
+                      className="w-full px-2.5 py-2 rounded-xl bg-[#050507] border border-[#1B2232] text-xs text-white"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
           <button
             type="submit"
             disabled={submitting}
@@ -248,6 +309,21 @@ export const LinkShortenerTab: React.FC<LinkShortenerTabProps> = ({
                         >
                           {link.is_active ? 'Active' : 'Paused'}
                         </span>
+                        {(link.has_password || link.password_hash) && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/10 text-amber-300 border border-amber-500/30">
+                            <Lock className="w-2.5 h-2.5" /> PIN
+                          </span>
+                        )}
+                        {link.expires_at && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono bg-[#0066FF]/10 text-[#38BDF8] border border-[#0066FF]/30">
+                            <Clock className="w-2.5 h-2.5" /> Expiring
+                          </span>
+                        )}
+                        {link.max_clicks && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/[0.05] text-zinc-300 border border-white/10">
+                            Max {link.max_clicks}
+                          </span>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-2 text-sm font-mono text-[#38BDF8]">

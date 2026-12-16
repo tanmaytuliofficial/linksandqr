@@ -1,5 +1,5 @@
 import React from 'react';
-import { Layers, Link2, QrCode, MousePointerClick, ArrowUpRight, Plus, Activity } from 'lucide-react';
+import { Layers, Link2, QrCode, MousePointerClick, ArrowUpRight, Plus, Activity, Smartphone, Monitor } from 'lucide-react';
 import type { AppTab, OverviewStats } from '../types';
 import { HackLabMark } from './HackLabBrand';
 
@@ -218,6 +218,90 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ stats, isGuest, onNavi
           )}
         </div>
       </div>
+
+      {/* Click & Scan Analytics Charts */}
+      {!isGuest && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* 7-Day Activity Chart */}
+          <div className="lg:col-span-7 glass-card rounded-2xl p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white">7-Day Click &amp; Scan Activity</h3>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">Last 7 Days</span>
+            </div>
+            {(() => {
+              const days = stats?.dailyClicks ?? [];
+              const maxVal = Math.max(1, ...days.map((d) => d.count));
+              return (
+                <div className="h-36 flex items-end gap-2 pt-4">
+                  {days.map((d) => {
+                    const pct = Math.max(6, Math.round((d.count / maxVal) * 100));
+                    return (
+                      <div key={d.day} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+                        <span className="text-[10px] font-mono text-zinc-400">{d.count}</span>
+                        <div className="w-full max-w-[36px] rounded-t-lg bg-[#0066FF]/20 border border-[#0066FF]/40 relative overflow-hidden flex items-end h-full">
+                          <div
+                            className="w-full bg-gradient-to-t from-[#0066FF] to-[#38BDF8] rounded-t-md transition-all duration-500"
+                            style={{ height: `${d.count === 0 ? 4 : pct}%` }}
+                          />
+                        </div>
+                        <span className="text-[10px] font-mono text-zinc-500">{d.day.slice(5)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
+          </div>
+
+          {/* Device Split + Top Referrers */}
+          <div className="lg:col-span-5 glass-card rounded-2xl p-6 space-y-5">
+            <div className="space-y-3">
+              <h3 className="text-sm font-bold text-white">Device Breakdown</h3>
+              {(() => {
+                const mob = stats?.deviceSplit?.mobile ?? 0;
+                const desk = stats?.deviceSplit?.desktop ?? 0;
+                const total = Math.max(1, mob + desk);
+                const mobPct = Math.round((mob / total) * 100);
+                const deskPct = mob + desk === 0 ? 0 : 100 - mobPct;
+                return (
+                  <div className="space-y-2">
+                    <div className="h-2.5 rounded-full bg-white/[0.06] overflow-hidden flex">
+                      <div className="bg-[#0066FF] h-full" style={{ width: `${mobPct}%` }} />
+                      <div className="bg-[#38BDF8] h-full" style={{ width: `${deskPct}%` }} />
+                    </div>
+                    <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Smartphone className="w-3.5 h-3.5 text-[#0066FF]" />
+                        Mobile: {mob} ({mobPct}%)
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Monitor className="w-3.5 h-3.5 text-[#38BDF8]" />
+                        Desktop: {desk} ({deskPct}%)
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+
+            <div className="space-y-2 pt-3 border-t border-white/[0.06]">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-zinc-400">Top Referrers</h3>
+              {!stats?.topReferrers?.length ? (
+                <p className="text-xs text-zinc-500">No referrer data yet.</p>
+              ) : (
+                <div className="space-y-1.5">
+                  {stats.topReferrers.map((r) => (
+                    <div key={r.referrer} className="flex items-center justify-between text-xs">
+                      <span className="text-zinc-300 truncate max-w-[200px]">{r.referrer}</span>
+                      <span className="font-mono text-[#38BDF8]">{r.count}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

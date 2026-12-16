@@ -128,6 +128,7 @@ export const QrStudioTab: React.FC<QrStudioTabProps> = ({
   const [frameLabel, setFrameLabel] = useState('POWERED BY HACKLAB');
   const [includeLogo, setIncludeLogo] = useState(true);
   const [useQrSplash, setUseQrSplash] = useState(true);
+  const [trackingLinkBusy, setTrackingLinkBusy] = useState(false);
   const [errorLevel, setErrorLevel] = useState<QrErrorLevel>('H');
   const [saving, setSaving] = useState(false);
 
@@ -322,6 +323,26 @@ export const QrStudioTab: React.FC<QrStudioTabProps> = ({
     }
     navigator.clipboard.writeText(computedPayload);
     onToast('Copied QR payload text');
+  };
+
+  const handleMakeTrackableQr = async () => {
+    const target = urlValue.trim();
+    if (!target || target.startsWith(`${origin}/s/`)) return;
+    setTrackingLinkBusy(true);
+    try {
+      const created = await api.createLink({
+        target_url: target,
+        title: `${name.trim() || 'QR'} (Tracked)`,
+        tags: 'qr-tracked',
+      });
+      setUrlValue(`${origin}/s/${created.code}`);
+      await onRefresh();
+      onToast(`Tracked QR ready via /s/${created.code}`);
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Failed to create tracked QR link', 'error');
+    } finally {
+      setTrackingLinkBusy(false);
+    }
   };
 
   const handleSavePreset = async () => {
@@ -521,15 +542,30 @@ export const QrStudioTab: React.FC<QrStudioTabProps> = ({
                 />
               </div>
 
-              <label className="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={useQrSplash}
-                  onChange={(e) => setUseQrSplash(e.target.checked)}
-                  className="accent-[#0066FF]"
-                />
-                <span>Show &ldquo;This QR is powered by HackLab&rdquo; splash (3.2s) before opening</span>
-              </label>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={useQrSplash}
+                    onChange={(e) => setUseQrSplash(e.target.checked)}
+                    className="accent-[#0066FF]"
+                  />
+                  <span>Show &ldquo;This QR is powered by HackLab&rdquo; splash (3.2s)</span>
+                </label>
+
+                <button
+                  type="button"
+                  disabled={trackingLinkBusy || urlValue.trim().startsWith(`${origin}/s/`)}
+                  onClick={handleMakeTrackableQr}
+                  className="px-3 py-1.5 rounded-lg bg-[#0066FF]/15 hover:bg-[#0066FF]/25 border border-[#0066FF]/40 text-[11px] font-semibold text-[#38BDF8] disabled:opacity-40 cursor-pointer"
+                >
+                  {trackingLinkBusy
+                    ? 'Creating...'
+                    : urlValue.trim().startsWith(`${origin}/s/`)
+                    ? 'Scan Tracking Active'
+                    : 'Auto-Track Scans'}
+                </button>
+              </div>
 
               {(links.length > 0 || hubs.length > 0) && (
                 <div>

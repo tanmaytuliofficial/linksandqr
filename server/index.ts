@@ -487,10 +487,16 @@ app.patch('/api/hubs/:id', (req: AuthedRequest, res) => {
     res.status(403).json({ error: 'Unauthorized.' });
     return;
   }
-  const { title, handle, bio, badge, theme, accent_color, avatar_text, is_published } = req.body ?? {};
+  const { title, handle, bio, badge, theme, accent_color, avatar_text, social_links, button_style, is_published } = req.body ?? {};
+  const socialStr =
+    typeof social_links === 'string'
+      ? social_links
+      : social_links && typeof social_links === 'object'
+      ? JSON.stringify(social_links)
+      : String(existing.social_links ?? '{}');
   db.prepare(
     `UPDATE link_hubs
-     SET title = ?, handle = ?, bio = ?, badge = ?, theme = ?, accent_color = ?, avatar_text = ?, is_published = ?, updated_at = datetime('now')
+     SET title = ?, handle = ?, bio = ?, badge = ?, theme = ?, accent_color = ?, avatar_text = ?, social_links = ?, button_style = ?, is_published = ?, updated_at = datetime('now')
      WHERE id = ?`
   ).run(
     typeof title === 'string' && title.trim() ? title.trim() : (existing.title as string),
@@ -502,6 +508,8 @@ app.patch('/api/hubs/:id', (req: AuthedRequest, res) => {
     typeof avatar_text === 'string' && avatar_text.trim()
       ? avatar_text.trim().toUpperCase().slice(0, 3)
       : (existing.avatar_text as string),
+    socialStr,
+    typeof button_style === 'string' ? button_style : String(existing.button_style ?? 'glass'),
     typeof is_published === 'boolean' ? (is_published ? 1 : 0) : (existing.is_published as number),
     id
   );

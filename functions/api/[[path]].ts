@@ -245,6 +245,38 @@ export const onRequest = async (context: { request: Request; env: Env }): Promis
       .bind(user.id)
       .all();
 
+    const allClicks = await db
+      .prepare(
+        `SELECT c.referrer, c.user_agent, c.clicked_at
+         FROM link_clicks c JOIN short_links s ON s.id = c.short_link_id
+         WHERE s.owner_id = ? ORDER BY c.clicked_at DESC LIMIT 500`
+      )
+      .bind(user.id)
+      .all<{ referrer: string; user_agent: string; clicked_at: string }>();
+
+    const dayMap = new Map<string, number>();
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+      dayMap.set(d, 0);
+    }
+    let mobile = 0;
+    let desktop = 0;
+    const refMap = new Map<string, number>();
+    for (const row of allClicks.results) {
+      const day = String(row.clicked_at || '').slice(0, 10);
+      if (dayMap.has(day)) dayMap.set(day, (dayMap.get(day) || 0) + 1);
+      if (/mobile|android|iphone|ipad/i.test(row.user_agent || '')) mobile++;
+      else desktop++;
+      const ref = row.referrer || 'Direct';
+      refMap.set(ref, (refMap.get(ref) || 0) + 1);
+    }
+
+    const dailyClicks = Array.from(dayMap.entries()).map(([day, count]) => ({ day, count }));
+    const topReferrers = Array.from(refMap.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([referrer, count]) => ({ referrer, count }));
+
     return json({
       shortLinks: shortStats?.totalLinks ?? 0,
       shortClicks: shortStats?.totalClicks ?? 0,
@@ -253,6 +285,9 @@ export const onRequest = async (context: { request: Request; env: Env }): Promis
       hubClicks: 0,
       savedQrs: qrStats?.totalQrs ?? 0,
       recentClicks: recent.results,
+      dailyClicks,
+      deviceSplit: { mobile, desktop },
+      topReferrers,
     });
   }
 
@@ -272,6 +307,10 @@ export const onRequest = async (context: { request: Request; env: Env }): Promis
       .first<{ id: string; owner_id: string | null }>();
     const title = String(body.title || '').trim() || new URL(targetUrl).hostname;
     const tags = String(body.tags || '').trim();
+    const rawPass = typeof body.password === 'string' ? body.password.trim() : '';
+    const passHash = rawPass ? await sha256Hex(rawPass) : '';
+    const expiresAt = typeof body.expires_at === 'string' && body.expires_at.trim() ? body.expires_at.trim() : null;
+    const maxClicks = typeof body.max_clicks === 'number' && body.max_clicks > 0 ? Math.floor(body.max_clicks) : null;
 
     if (existing) {
       if (existing.owner_id && existing.owner_id !== user?.id) {
@@ -279,17 +318,19 @@ export const onRequest = async (context: { request: Request; env: Env }): Promis
       }
       await db
         .prepare(
-          "UPDATE short_links SET owner_id = ?, title = ?, target_url = ?, tags = ?, is_active = 1, updated_at = datetime('now') WHERE id = ?"
+          "UPDATE short_links SET owner_id = ?, title = ?, target_url = ?, tags = ?, password_hash = ?, expires_at = ?, max_clicks = ?, is_active = 1, updated_at = datetime('now') WHERE id = ?"
         )
-        .bind(user?.id ?? existing.owner_id ?? null, title, targetUrl, tags, existing.id)
+        .bind(user?.id ?? existing.owner_id ?? null, title, targetUrl, tags, passHash, expiresAt, maxClicks, existing.id)
         .run();
       return json(await db.prepare('SELECT * FROM short_links WHERE id = ?').bind(existing.id).first());
     }
 
     const id = uid('lnk_');
     await db
-      .prepare('INSERT INTO short_links (id, owner_id, code, title, target_url, tags) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(id, user?.id ?? null, finalCode, title, targetUrl, tags)
+      .prepare(
+        'INSERT INTO short_links (id, owner_id, code, title, target_url, tags, password_hash, expires_at, max_clicks) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      )
+      .bind(id, user?.id ?? null, finalCode, title, targetUrl, tags, passHash, expiresAt, maxClicks)
       .run();
     const created = await db.prepare('SELECT * FROM short_links WHERE id = ?').bind(id).first();
     return json(created, 201);
@@ -408,8 +449,17 @@ export const onRequest = async (context: { request: Request; env: Env }): Promis
     const existing = await db.prepare('SELECT * FROM link_hubs WHERE id = ?').bind(id).first<Record<string, unknown>>();
     if (!existing) return json({ error: 'LinkHub not found.' }, 404);
     if (existing.owner_id && existing.owner_id !== user?.id) return json({ error: 'Unauthorized.' }, 403);
+    const socialStr =
+      typeof body.social_links === 'string'
+        ? body.social_links
+        : body.social_links && typeof body.social_links === 'object'
+        ? JSON.stringify(body.social_links)
+        : String(existing.social_links || '{}');
+    const buttonStyle = String(body.button_style || existing.button_style || 'glass');
     await db
-      .prepare(`UPDATE link_hubs SET title = ?, handle = ?, bio = ?, badge = ?, theme = ?, accent_color = ?, avatar_text = ?, updated_at = datetime('now') WHERE id = ?`)
+      .prepare(
+        `UPDATE link_hubs SET title = ?, handle = ?, bio = ?, badge = ?, theme = ?, accent_color = ?, avatar_text = ?, social_links = ?, button_style = ?, updated_at = datetime('now') WHERE id = ?`
+      )
       .bind(
         String(body.title || existing.title),
         String(body.handle || existing.handle),
@@ -418,6 +468,8 @@ export const onRequest = async (context: { request: Request; env: Env }): Promis
         String(body.theme || existing.theme),
         String(body.accent_color || existing.accent_color),
         String(body.avatar_text || existing.avatar_text).toUpperCase().slice(0, 3),
+        socialStr,
+        buttonStyle,
         id
       )
       .run();

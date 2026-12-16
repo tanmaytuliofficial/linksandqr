@@ -100,6 +100,11 @@ export function initDatabase(): void {
 
   // Safe migration for existing databases
   ensureColumn('short_links', 'owner_id', 'TEXT DEFAULT NULL');
+  ensureColumn('short_links', 'password_hash', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn('short_links', 'expires_at', 'TEXT DEFAULT NULL');
+  ensureColumn('short_links', 'max_clicks', 'INTEGER DEFAULT NULL');
   ensureColumn('link_hubs', 'owner_id', 'TEXT DEFAULT NULL');
+  ensureColumn('link_hubs', 'social_links', "TEXT NOT NULL DEFAULT '{}'");
+  ensureColumn('link_hubs', 'button_style', "TEXT NOT NULL DEFAULT 'glass'");
   ensureColumn('qr_codes', 'owner_id', 'TEXT DEFAULT NULL');
 }

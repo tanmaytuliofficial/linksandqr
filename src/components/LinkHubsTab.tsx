@@ -12,8 +12,12 @@ import {
   Eye,
   Save,
   CheckCircle2,
+  Github,
+  Linkedin,
+  Instagram,
+  Globe,
 } from 'lucide-react';
-import type { HubTheme, LinkHub } from '../types';
+import type { HubButtonStyle, HubSocialLinks, HubTheme, LinkHub } from '../types';
 import { api } from '../api';
 import { HackLabMark } from './HackLabBrand';
 import { HUB_ICON_OPTIONS, HubLinkIcon } from './hubIcons';
@@ -64,6 +68,8 @@ export const LinkHubsTab: React.FC<LinkHubsTabProps> = ({
   const [editAvatar, setEditAvatar] = useState('');
   const [editTheme, setEditTheme] = useState<HubTheme>('electric');
   const [editAccent, setEditAccent] = useState('#0066FF');
+  const [editButtonStyle, setEditButtonStyle] = useState<HubButtonStyle>('glass');
+  const [editSocials, setEditSocials] = useState<HubSocialLinks>({});
 
   // New Link inside Hub
   const [linkLabel, setLinkLabel] = useState('');
@@ -87,6 +93,16 @@ export const LinkHubsTab: React.FC<LinkHubsTabProps> = ({
       setEditAvatar(selectedHub.avatar_text);
       setEditTheme(selectedHub.theme);
       setEditAccent(selectedHub.accent_color);
+      setEditButtonStyle(selectedHub.button_style || 'glass');
+      try {
+        const parsed =
+          typeof selectedHub.social_links === 'string'
+            ? (JSON.parse(selectedHub.social_links || '{}') as HubSocialLinks)
+            : selectedHub.social_links || {};
+        setEditSocials(parsed);
+      } catch {
+        setEditSocials({});
+      }
     }
   }, [selectedHub?.id]);
 
@@ -129,6 +145,8 @@ export const LinkHubsTab: React.FC<LinkHubsTabProps> = ({
         avatar_text: editAvatar,
         theme: editTheme,
         accent_color: editAccent,
+        button_style: editButtonStyle,
+        social_links: JSON.stringify(editSocials),
       });
       if (isGuest) {
         onGuestUpdated(updated);
@@ -435,6 +453,57 @@ export const LinkHubsTab: React.FC<LinkHubsTabProps> = ({
                   ))}
                 </div>
               </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/[0.06]">
+                <div>
+                  <label className="block text-xs font-mono text-zinc-400 mb-2">Button Style</label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(['glass', 'solid', 'outline'] as HubButtonStyle[]).map((style) => (
+                      <button
+                        key={style}
+                        type="button"
+                        onClick={() => setEditButtonStyle(style)}
+                        className={`px-2.5 py-2 rounded-xl border text-xs font-medium capitalize cursor-pointer ${
+                          editButtonStyle === style
+                            ? 'bg-[#0066FF]/15 border-[#0066FF] text-white'
+                            : 'bg-[#050507] border-[#1B2232] text-zinc-400 hover:text-white'
+                        }`}
+                      >
+                        {style}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <label className="block text-xs font-mono text-zinc-400">Social Links (Optional)</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      placeholder="GitHub URL"
+                      value={editSocials.github || ''}
+                      onChange={(e) => setEditSocials((s) => ({ ...s, github: e.target.value }))}
+                      className="px-2.5 py-1.5 rounded-lg bg-[#050507] border border-[#1B2232] text-xs text-white"
+                    />
+                    <input
+                      placeholder="LinkedIn URL"
+                      value={editSocials.linkedin || ''}
+                      onChange={(e) => setEditSocials((s) => ({ ...s, linkedin: e.target.value }))}
+                      className="px-2.5 py-1.5 rounded-lg bg-[#050507] border border-[#1B2232] text-xs text-white"
+                    />
+                    <input
+                      placeholder="Instagram URL"
+                      value={editSocials.instagram || ''}
+                      onChange={(e) => setEditSocials((s) => ({ ...s, instagram: e.target.value }))}
+                      className="px-2.5 py-1.5 rounded-lg bg-[#050507] border border-[#1B2232] text-xs text-white"
+                    />
+                    <input
+                      placeholder="Website URL"
+                      value={editSocials.website || ''}
+                      onChange={(e) => setEditSocials((s) => ({ ...s, website: e.target.value }))}
+                      className="px-2.5 py-1.5 rounded-lg bg-[#050507] border border-[#1B2232] text-xs text-white"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Add Link Block */}
@@ -642,6 +711,31 @@ export const LinkHubsTab: React.FC<LinkHubsTabProps> = ({
                     </div>
 
                     {editBio && <p className="text-xs text-zinc-400 leading-relaxed">{editBio}</p>}
+
+                    {(editSocials.github || editSocials.linkedin || editSocials.instagram || editSocials.website) && (
+                      <div className="flex items-center justify-center gap-2 pt-1">
+                        {editSocials.github && (
+                          <span className="w-7 h-7 rounded-lg bg-[#0D1017] border border-white/10 flex items-center justify-center text-zinc-300">
+                            <Github className="w-3.5 h-3.5" />
+                          </span>
+                        )}
+                        {editSocials.linkedin && (
+                          <span className="w-7 h-7 rounded-lg bg-[#0D1017] border border-white/10 flex items-center justify-center text-zinc-300">
+                            <Linkedin className="w-3.5 h-3.5" />
+                          </span>
+                        )}
+                        {editSocials.instagram && (
+                          <span className="w-7 h-7 rounded-lg bg-[#0D1017] border border-white/10 flex items-center justify-center text-zinc-300">
+                            <Instagram className="w-3.5 h-3.5" />
+                          </span>
+                        )}
+                        {editSocials.website && (
+                          <span className="w-7 h-7 rounded-lg bg-[#0D1017] border border-white/10 flex items-center justify-center text-zinc-300">
+                            <Globe className="w-3.5 h-3.5" />
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   <div className="space-y-2.5">
@@ -649,7 +743,11 @@ export const LinkHubsTab: React.FC<LinkHubsTabProps> = ({
                       <div
                         key={item.id}
                         className={`p-3 rounded-xl border transition-all flex items-center gap-3 ${
-                          item.is_featured
+                          editButtonStyle === 'solid'
+                            ? 'bg-[#0066FF] border-[#007AFF] text-white'
+                            : editButtonStyle === 'outline'
+                            ? 'bg-transparent border-white/25'
+                            : item.is_featured
                             ? 'bg-gradient-to-r from-[#0066FF]/20 to-[#00A6FF]/10 border-[#0066FF]/50'
                             : 'bg-[#0D1017] border-[#1B2232]'
                         }`}

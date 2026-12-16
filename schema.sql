@@ -16,6 +16,9 @@ CREATE TABLE IF NOT EXISTS short_links (
   clicks INTEGER NOT NULL DEFAULT 0,
   is_active INTEGER NOT NULL DEFAULT 1,
   tags TEXT NOT NULL DEFAULT '',
+  password_hash TEXT NOT NULL DEFAULT '',
+  expires_at TEXT DEFAULT NULL,
+  max_clicks INTEGER DEFAULT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -39,6 +42,8 @@ CREATE TABLE IF NOT EXISTS link_hubs (
   theme TEXT NOT NULL DEFAULT 'electric',
   accent_color TEXT NOT NULL DEFAULT '#0066FF',
   avatar_text TEXT NOT NULL DEFAULT 'HL',
+  social_links TEXT NOT NULL DEFAULT '{}',
+  button_style TEXT NOT NULL DEFAULT 'glass',
   is_published INTEGER NOT NULL DEFAULT 1,
   views INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -67,7 +72,7 @@ CREATE TABLE IF NOT EXISTS qr_codes (
   fg_color TEXT NOT NULL DEFAULT '#0066FF',
   bg_color TEXT NOT NULL DEFAULT '#FFFFFF',
   frame_style TEXT NOT NULL DEFAULT 'badge',
-  frame_label TEXT NOT NULL DEFAULT 'HACKLAB',
+  frame_label TEXT NOT NULL DEFAULT 'POWERED BY HACKLAB',
   include_logo INTEGER NOT NULL DEFAULT 1,
   error_level TEXT NOT NULL DEFAULT 'H',
   created_at TEXT NOT NULL DEFAULT (datetime('now'))

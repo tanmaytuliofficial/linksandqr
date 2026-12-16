@@ -1,0 +1,17 @@
+{
+  "name": "HackLab Link & QR Utility",
+  "short_name": "HackLab Link & QR",
+  "description": "Free QR Code Generator (12 types), URL Shortener with click analytics, and LinkHub page builder by HackLab.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050507",
+  "theme_color": "#050507",
+  "icons": [
+    {
+      "src": "/hacklab-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

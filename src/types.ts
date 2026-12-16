@@ -16,6 +16,10 @@ export interface ShortLink {
   clicks: number;
   is_active: number;
   tags: string;
+  has_password?: boolean;
+  password_hash?: string;
+  expires_at?: string | null;
+  max_clicks?: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -34,6 +38,16 @@ export interface HubLink {
 }
 
 export type HubTheme = 'electric' | 'cyber' | 'obsidian' | 'minimal';
+export type HubButtonStyle = 'glass' | 'solid' | 'outline';
+
+export interface HubSocialLinks {
+  github?: string;
+  linkedin?: string;
+  instagram?: string;
+  x?: string;
+  discord?: string;
+  website?: string;
+}
 
 export interface LinkHub {
   id: string;
@@ -45,6 +59,8 @@ export interface LinkHub {
   theme: HubTheme;
   accent_color: string;
   avatar_text: string;
+  social_links?: string | HubSocialLinks;
+  button_style?: HubButtonStyle;
   is_published: number;
   views: number;
   created_at: string;
@@ -96,4 +112,7 @@ export interface OverviewStats {
     code: string;
     title: string;
   }>;
+  dailyClicks?: Array<{ day: string; count: number }>;
+  deviceSplit?: { mobile: number; desktop: number };
+  topReferrers?: Array<{ referrer: string; count: number }>;
 }

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowUpRight, CheckCircle2, Share2, ArrowLeft } from 'lucide-react';
-import type { LinkHub } from '../types';
+import { ArrowUpRight, CheckCircle2, Share2, ArrowLeft, Github, Linkedin, Instagram, Globe } from 'lucide-react';
+import type { HubSocialLinks, LinkHub } from '../types';
 import { api } from '../api';
 import { HackLabMark, HackLabWordmark } from './HackLabBrand';
 import { HubLinkIcon } from './hubIcons';
@@ -75,6 +75,16 @@ export const PublicHubPage: React.FC<PublicHubPageProps> = ({ slug }) => {
   }
 
   const accent = hub.accent_color || '#0066FF';
+  const btnStyle = hub.button_style || 'glass';
+  let socials: HubSocialLinks = {};
+  try {
+    socials =
+      typeof hub.social_links === 'string'
+        ? (JSON.parse(hub.social_links || '{}') as HubSocialLinks)
+        : hub.social_links || {};
+  } catch {
+    socials = {};
+  }
 
   return (
     <div className="min-h-screen bg-[#050507] hacklab-grid-bg text-white relative overflow-hidden py-12 px-4">
@@ -126,6 +136,55 @@ export const PublicHubPage: React.FC<PublicHubPageProps> = ({ slug }) => {
           </div>
 
           {hub.bio && <p className="text-sm text-zinc-300 leading-relaxed max-w-md mx-auto">{hub.bio}</p>}
+
+          {(socials.github || socials.linkedin || socials.instagram || socials.website) && (
+            <div className="flex items-center justify-center gap-2.5 pt-1">
+              {socials.github && (
+                <a
+                  href={socials.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="GitHub"
+                  className="w-9 h-9 rounded-xl bg-[#0D1017] border border-white/10 hover:border-[#0066FF]/50 flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
+                >
+                  <Github className="w-4 h-4" />
+                </a>
+              )}
+              {socials.linkedin && (
+                <a
+                  href={socials.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="LinkedIn"
+                  className="w-9 h-9 rounded-xl bg-[#0D1017] border border-white/10 hover:border-[#0066FF]/50 flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
+                >
+                  <Linkedin className="w-4 h-4" />
+                </a>
+              )}
+              {socials.instagram && (
+                <a
+                  href={socials.instagram}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Instagram"
+                  className="w-9 h-9 rounded-xl bg-[#0D1017] border border-white/10 hover:border-[#0066FF]/50 flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
+                >
+                  <Instagram className="w-4 h-4" />
+                </a>
+              )}
+              {socials.website && (
+                <a
+                  href={socials.website}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Website"
+                  className="w-9 h-9 rounded-xl bg-[#0D1017] border border-white/10 hover:border-[#0066FF]/50 flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
+                >
+                  <Globe className="w-4 h-4" />
+                </a>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Links */}
@@ -142,7 +201,11 @@ export const PublicHubPage: React.FC<PublicHubPageProps> = ({ slug }) => {
                   api.trackHubLinkClick(item.id).catch(() => {});
                 }}
                 className={`group block p-4 rounded-2xl border transition-all duration-200 hover:-translate-y-0.5 ${
-                  item.is_featured
+                  btnStyle === 'solid'
+                    ? 'bg-[#0066FF] hover:bg-[#007AFF] border-[#0088FF] text-white'
+                    : btnStyle === 'outline'
+                    ? 'bg-transparent border-white/25 hover:border-[#0066FF]'
+                    : item.is_featured
                     ? 'bg-gradient-to-r from-[#0066FF]/20 via-[#0D1017] to-[#00A6FF]/15 border-[#0066FF]/50 hover:border-[#00A6FF]'
                     : 'bg-[#0D1017]/95 border-[#1B2232] hover:border-[#0066FF]/50'
                 }`}
