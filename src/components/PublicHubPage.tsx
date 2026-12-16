@@ -13,12 +13,15 @@ export const PublicHubPage: React.FC<PublicHubPageProps> = ({ slug }) => {
   const [hub, setHub] = useState<LinkHub | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [splashDone, setSplashDone] = useState(false);
 
   useEffect(() => {
+    const t = window.setTimeout(() => setSplashDone(true), 3000);
     api
       .getHubBySlug(slug, true)
       .then(setHub)
       .catch((err) => setError(err instanceof Error ? err.message : 'Hub not found'));
+    return () => window.clearTimeout(t);
   }, [slug]);
 
   const handleShare = () => {
@@ -27,7 +30,32 @@ export const PublicHubPage: React.FC<PublicHubPageProps> = ({ slug }) => {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  if (error) {
+  if (!splashDone || (!hub && !error)) {
+    return (
+      <div className="min-h-screen bg-[#050507] text-white grid place-items-center relative overflow-hidden">
+        <div
+          className="pointer-events-none fixed w-[440px] h-[440px] rounded-full blur-3xl opacity-25 animate-pulse"
+          style={{ background: 'radial-gradient(circle, #0066FF 0%, #00A6FF 45%, transparent 72%)' }}
+        />
+        <div className="relative z-10 flex flex-col items-center gap-5 text-center px-6">
+          <div className="text-[11px] font-mono uppercase tracking-[0.28em] text-zinc-500">
+            This LinkHub is powered by
+          </div>
+          <div className="inline-flex items-center gap-4">
+            <HackLabMark className="w-11 h-11 drop-shadow-[0_0_22px_rgba(0,102,255,0.55)]" />
+            <HackLabWordmark className="h-[18px] w-auto" />
+          </div>
+          <div className="inline-flex gap-1.5 pt-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#0066FF] animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#0066FF] animate-pulse" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !hub) {
     return (
       <div className="min-h-screen bg-[#050507] text-white flex items-center justify-center p-6">
         <div className="max-w-md w-full glass-card rounded-2xl p-8 text-center space-y-4">
@@ -41,17 +69,6 @@ export const PublicHubPage: React.FC<PublicHubPageProps> = ({ slug }) => {
             <ArrowLeft className="w-4 h-4" />
             <span>Open HackLab Link &amp; QR Utility</span>
           </a>
-        </div>
-      </div>
-    );
-  }
-
-  if (!hub) {
-    return (
-      <div className="min-h-screen bg-[#050507] text-white flex items-center justify-center">
-        <div className="flex items-center gap-3 text-sm font-mono text-zinc-400">
-          <HackLabMark className="w-6 h-6 animate-pulse" />
-          <span>Loading HackLab Hub...</span>
         </div>
       </div>
     );

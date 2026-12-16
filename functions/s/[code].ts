@@ -20,9 +20,10 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function renderAnimatedRedirectHtml(targetUrl: string, _code: string): Response {
+function renderAnimatedRedirectHtml(targetUrl: string, _code: string, isQr = false): Response {
   const safeUrl = escapeHtml(targetUrl);
   const jsonUrl = JSON.stringify(targetUrl);
+  const kickerText = isQr ? 'This QR is powered by' : 'This link is powered by';
 
   const html = `<!doctype html>
 <html lang="en">
@@ -151,7 +152,7 @@ function renderAnimatedRedirectHtml(targetUrl: string, _code: string): Response 
   <body>
     <div class="glow"></div>
     <div class="stage">
-      <div class="kicker">This link is powered by</div>
+      <div class="kicker">${kickerText}</div>
       <div class="lockup">
         <svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
           <rect x="14" y="11" width="23" height="78" fill="#FFFFFF" />
@@ -221,5 +222,6 @@ export const onRequestGet = async (context: {
     .bind(clickId, link.id, ref, ua)
     .run();
 
-  return renderAnimatedRedirectHtml(link.target_url, code);
+  const isQr = new URL(context.request.url).searchParams.get('src') === 'qr';
+  return renderAnimatedRedirectHtml(link.target_url, code, isQr);
 };

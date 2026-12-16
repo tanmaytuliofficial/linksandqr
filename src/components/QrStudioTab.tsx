@@ -125,8 +125,9 @@ export const QrStudioTab: React.FC<QrStudioTabProps> = ({
   const [fgColor, setFgColor] = useState('#0066FF');
   const [bgColor, setBgColor] = useState('#FFFFFF');
   const [frameStyle, setFrameStyle] = useState<QrFrameStyle>('badge');
-  const [frameLabel, setFrameLabel] = useState('SCAN • HACKLAB');
+  const [frameLabel, setFrameLabel] = useState('POWERED BY HACKLAB');
   const [includeLogo, setIncludeLogo] = useState(true);
+  const [useQrSplash, setUseQrSplash] = useState(true);
   const [errorLevel, setErrorLevel] = useState<QrErrorLevel>('H');
   const [saving, setSaving] = useState(false);
 
@@ -155,8 +156,24 @@ export const QrStudioTab: React.FC<QrStudioTabProps> = ({
 
   const computedPayload = useMemo(() => {
     switch (payloadType) {
-      case 'url':
-        return urlValue.trim() || 'https://hacklab.in';
+      case 'url': {
+        const raw = urlValue.trim() || 'https://hacklab.in';
+        if (!useQrSplash) return raw;
+        try {
+          const parsed = new URL(raw);
+          const origin = window.location.origin;
+          if (parsed.origin === origin && parsed.pathname.startsWith('/s/')) {
+            parsed.searchParams.set('src', 'qr');
+            return parsed.toString();
+          }
+          if (parsed.origin === origin && parsed.pathname.startsWith('/h/')) {
+            return parsed.toString();
+          }
+          return `${origin}/q?u=${encodeURIComponent(raw)}`;
+        } catch {
+          return raw;
+        }
+      }
       case 'text':
         return textValue.trim() || 'HackLab';
       case 'email': {
@@ -219,6 +236,7 @@ export const QrStudioTab: React.FC<QrStudioTabProps> = ({
   }, [
     payloadType,
     urlValue,
+    useQrSplash,
     textValue,
     emailAddr,
     emailSubj,
@@ -502,6 +520,16 @@ export const QrStudioTab: React.FC<QrStudioTabProps> = ({
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#050507] border border-white/10 focus:border-[#0066FF] outline-none text-sm text-white"
                 />
               </div>
+
+              <label className="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={useQrSplash}
+                  onChange={(e) => setUseQrSplash(e.target.checked)}
+                  className="accent-[#0066FF]"
+                />
+                <span>Show &ldquo;This QR is powered by HackLab&rdquo; splash (3.2s) before opening</span>
+              </label>
 
               {(links.length > 0 || hubs.length > 0) && (
                 <div>
