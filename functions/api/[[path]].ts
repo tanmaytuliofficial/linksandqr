@@ -280,6 +280,32 @@ export const onRequest = async (context: { request: Request; env: Env }): Promis
     return json(created, 201);
   }
 
+  if (path.startsWith('/links/') && method === 'PATCH') {
+    const id = path.slice('/links/'.length);
+    const existing = await db.prepare('SELECT * FROM short_links WHERE id = ?').bind(id).first<Record<string, unknown>>();
+    if (!existing) return json({ error: 'Short link not found.' }, 404);
+    if (existing.owner_id && existing.owner_id !== user?.id) return json({ error: 'Unauthorized.' }, 403);
+    const nextUrl = body.target_url ? String(body.target_url).trim() : String(existing.target_url);
+    if (!isValidHttpUrl(nextUrl)) return json({ error: 'Invalid URL.' }, 400);
+    const nextTitle = body.title ? String(body.title).trim() : String(existing.title);
+    const nextActive = typeof body.is_active === 'boolean' ? (body.is_active ? 1 : 0) : Number(existing.is_active);
+    const nextTags = typeof body.tags === 'string' ? body.tags.trim() : String(existing.tags || '');
+    await db
+      .prepare("UPDATE short_links SET title = ?, target_url = ?, is_active = ?, tags = ?, updated_at = datetime('now') WHERE id = ?")
+      .bind(nextTitle, nextUrl, nextActive, nextTags, id)
+      .run();
+    return json(await db.prepare('SELECT * FROM short_links WHERE id = ?').bind(id).first());
+  }
+
+  if (path.startsWith('/links/') && method === 'DELETE') {
+    const id = path.slice('/links/'.length);
+    const existing = await db.prepare('SELECT owner_id FROM short_links WHERE id = ?').bind(id).first<{ owner_id: string | null }>();
+    if (!existing) return json({ error: 'Short link not found.' }, 404);
+    if (existing.owner_id && existing.owner_id !== user?.id) return json({ error: 'Unauthorized.' }, 403);
+    await db.prepare('DELETE FROM short_links WHERE id = ?').bind(id).run();
+    return json({ deleted: true });
+  }
+
   if (path === '/hubs' && method === 'GET') {
     if (!user) return json([]);
     const hubsRes = await db.prepare('SELECT * FROM link_hubs WHERE owner_id = ? ORDER BY created_at DESC').bind(user.id).all();
@@ -290,6 +316,18 @@ export const onRequest = async (context: { request: Request; env: Env }): Promis
       })
     );
     return json(enriched);
+  }
+
+  if (path.startsWith('/hubs/slug/') && method === 'GET') {
+    const slug = sanitizeCode(decodeURIComponent(path.slice('/hubs/slug/'.length)));
+    const hub = await db.prepare('SELECT * FROM link_hubs WHERE slug = ?').bind(slug).first<Record<string, unknown>>();
+    if (!hub) return json({ error: 'LinkHub not found.' }, 404);
+    if (url.searchParams.get('track') === '1') {
+      await db.prepare('UPDATE link_hubs SET views = views + 1 WHERE id = ?').bind(hub.id).run();
+      hub.views = Number(hub.views ?? 0) + 1;
+    }
+    const links = await db.prepare('SELECT * FROM hub_links WHERE hub_id = ? ORDER BY sort_order ASC, id ASC').bind(hub.id).all();
+    return json({ ...hub, links: links.results });
   }
 
   if (path === '/hubs' && method === 'POST') {
@@ -320,6 +358,105 @@ export const onRequest = async (context: { request: Request; env: Env }): Promis
       .run();
     const created = await db.prepare('SELECT * FROM link_hubs WHERE id = ?').bind(id).first();
     return json({ ...created, links: [] }, 201);
+  }
+
+  const hubLinksMatch = path.match(/^\/hubs\/([^/]+)\/links$/);
+  if (hubLinksMatch && method === 'POST') {
+    const hubId = hubLinksMatch[1];
+    const hub = await db.prepare('SELECT id FROM link_hubs WHERE id = ?').bind(hubId).first();
+    if (!hub) return json({ error: 'LinkHub not found.' }, 404);
+    const label = String(body.label || '').trim();
+    const target = String(body.url || '').trim();
+    if (!label || !isValidHttpUrl(target)) return json({ error: 'Valid label and URL required.' }, 400);
+    const maxRow = await db.prepare('SELECT COALESCE(MAX(sort_order), -1) as m FROM hub_links WHERE hub_id = ?').bind(hubId).first<{ m: number }>();
+    const linkId = uid('hlk_');
+    await db
+      .prepare('INSERT INTO hub_links (id, hub_id, label, url, description, icon, sort_order, is_featured) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(linkId, hubId, label, target, String(body.description || ''), String(body.icon || 'link'), (maxRow?.m ?? -1) + 1, body.is_featured ? 1 : 0)
+      .run();
+    return json(await db.prepare('SELECT * FROM hub_links WHERE id = ?').bind(linkId).first(), 201);
+  }
+
+  const hubReorderMatch = path.match(/^\/hubs\/([^/]+)\/reorder$/);
+  if (hubReorderMatch && method === 'POST') {
+    const hubId = hubReorderMatch[1];
+    const orderedIds = Array.isArray(body.orderedIds) ? (body.orderedIds as string[]) : [];
+    for (let i = 0; i < orderedIds.length; i++) {
+      await db.prepare('UPDATE hub_links SET sort_order = ? WHERE id = ? AND hub_id = ?').bind(i, orderedIds[i], hubId).run();
+    }
+    const links = await db.prepare('SELECT * FROM hub_links WHERE hub_id = ? ORDER BY sort_order ASC, id ASC').bind(hubId).all();
+    return json(links.results);
+  }
+
+  if (path.startsWith('/hubs/') && !path.startsWith('/hubs/slug/') && method === 'PATCH') {
+    const id = path.slice('/hubs/'.length);
+    const existing = await db.prepare('SELECT * FROM link_hubs WHERE id = ?').bind(id).first<Record<string, unknown>>();
+    if (!existing) return json({ error: 'LinkHub not found.' }, 404);
+    if (existing.owner_id && existing.owner_id !== user?.id) return json({ error: 'Unauthorized.' }, 403);
+    await db
+      .prepare(`UPDATE link_hubs SET title = ?, handle = ?, bio = ?, badge = ?, theme = ?, accent_color = ?, avatar_text = ?, updated_at = datetime('now') WHERE id = ?`)
+      .bind(
+        String(body.title || existing.title),
+        String(body.handle || existing.handle),
+        String(body.bio ?? existing.bio ?? ''),
+        String(body.badge || existing.badge).toUpperCase(),
+        String(body.theme || existing.theme),
+        String(body.accent_color || existing.accent_color),
+        String(body.avatar_text || existing.avatar_text).toUpperCase().slice(0, 3),
+        id
+      )
+      .run();
+    const updated = await db.prepare('SELECT * FROM link_hubs WHERE id = ?').bind(id).first<Record<string, unknown>>();
+    const links = await db.prepare('SELECT * FROM hub_links WHERE hub_id = ? ORDER BY sort_order ASC, id ASC').bind(id).all();
+    return json({ ...updated, links: links.results });
+  }
+
+  if (path.startsWith('/hubs/') && !path.startsWith('/hubs/slug/') && method === 'DELETE') {
+    const id = path.slice('/hubs/'.length);
+    const existing = await db.prepare('SELECT owner_id FROM link_hubs WHERE id = ?').bind(id).first<{ owner_id: string | null }>();
+    if (!existing) return json({ error: 'LinkHub not found.' }, 404);
+    if (existing.owner_id && existing.owner_id !== user?.id) return json({ error: 'Unauthorized.' }, 403);
+    await db.prepare('DELETE FROM link_hubs WHERE id = ?').bind(id).run();
+    return json({ deleted: true });
+  }
+
+  const hubClickMatch = path.match(/^\/hub-links\/([^/]+)\/click$/);
+  if (hubClickMatch && method === 'POST') {
+    await db.prepare('UPDATE hub_links SET clicks = clicks + 1 WHERE id = ?').bind(hubClickMatch[1]).run();
+    return json({ ok: true });
+  }
+
+  if (path.startsWith('/hub-links/') && method === 'PATCH') {
+    const linkId = path.slice('/hub-links/'.length);
+    const existing = await db.prepare('SELECT * FROM hub_links WHERE id = ?').bind(linkId).first<Record<string, unknown>>();
+    if (!existing) return json({ error: 'Hub link not found.' }, 404);
+    await db
+      .prepare('UPDATE hub_links SET label = ?, url = ?, description = ?, icon = ?, is_featured = ?, is_active = ? WHERE id = ?')
+      .bind(
+        String(body.label || existing.label),
+        String(body.url || existing.url),
+        String(body.description ?? existing.description ?? ''),
+        String(body.icon || existing.icon),
+        typeof body.is_featured === 'boolean' ? (body.is_featured ? 1 : 0) : Number(existing.is_featured),
+        typeof body.is_active === 'boolean' ? (body.is_active ? 1 : 0) : Number(existing.is_active),
+        linkId
+      )
+      .run();
+    return json(await db.prepare('SELECT * FROM hub_links WHERE id = ?').bind(linkId).first());
+  }
+
+  if (path.startsWith('/hub-links/') && method === 'DELETE') {
+    await db.prepare('DELETE FROM hub_links WHERE id = ?').bind(path.slice('/hub-links/'.length)).run();
+    return json({ deleted: true });
+  }
+
+  if (path.startsWith('/qrs/') && method === 'DELETE') {
+    const id = path.slice('/qrs/'.length);
+    const existing = await db.prepare('SELECT owner_id FROM qr_codes WHERE id = ?').bind(id).first<{ owner_id: string | null }>();
+    if (!existing) return json({ error: 'QR preset not found.' }, 404);
+    if (existing.owner_id && existing.owner_id !== user?.id) return json({ error: 'Unauthorized.' }, 403);
+    await db.prepare('DELETE FROM qr_codes WHERE id = ?').bind(id).run();
+    return json({ deleted: true });
   }
 
   if (path === '/qrs' && method === 'GET') {
