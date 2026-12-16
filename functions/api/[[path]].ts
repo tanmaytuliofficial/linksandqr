@@ -374,6 +374,52 @@ export const onRequest = async (context: { request: Request; env: Env }): Promis
     return json(enriched);
   }
 
+  if (path.startsWith('/og/hub/') && method === 'GET') {
+    const slug = sanitizeCode(decodeURIComponent(path.slice('/og/hub/'.length)));
+    const hub = await db
+      .prepare('SELECT title, handle, bio, badge, accent_color FROM link_hubs WHERE slug = ?')
+      .bind(slug)
+      .first<{ title: string; handle: string; bio: string; badge: string; accent_color: string }>();
+
+    const esc = (s: string) =>
+      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    const title = esc(hub?.title || 'HackLab LinkHub');
+    const handle = esc(hub?.handle || `@${slug}`);
+    const bio = esc((hub?.bio || 'All my important links in one HackLab LinkHub.').slice(0, 110));
+    const badge = esc(hub?.badge || 'HACKLAB HUB');
+    const accent = esc(hub?.accent_color || '#0066FF');
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+      <defs>
+        <radialGradient id="g" cx="50%" cy="0%" r="75%">
+          <stop offset="0%" stop-color="${accent}" stop-opacity="0.32" />
+          <stop offset="100%" stop-color="#050507" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="1200" height="630" fill="#050507" />
+      <rect width="1200" height="630" fill="url(#g)" />
+      <rect x="64" y="64" width="1072" height="502" rx="32" fill="#0B0E15" stroke="rgba(255,255,255,0.1)" stroke-width="2" />
+      <g transform="translate(120, 120) scale(0.72)">
+        <rect x="14" y="11" width="23" height="78" fill="#FFFFFF" />
+        <rect x="63" y="11" width="23" height="78" fill="#FFFFFF" />
+        <path d="M 37 10 L 47.5 10 L 47.5 38 C 47.5 44.5 50 47 56.5 47 L 65.5 47 C 75.5 47 82 51.5 85 59 L 49.5 59 C 41.5 59 37 55 37 47.5 Z" fill="${accent}" />
+      </g>
+      <rect x="216" y="132" width="220" height="36" rx="18" fill="${accent}" fill-opacity="0.16" stroke="${accent}" stroke-opacity="0.45" />
+      <text x="326" y="155" text-anchor="middle" fill="#38BDF8" font-family="monospace" font-size="14" font-weight="700" letter-spacing="2">${badge}</text>
+      <text x="120" y="275" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="56" font-weight="800">${title}</text>
+      <text x="120" y="330" fill="#38BDF8" font-family="monospace" font-size="24">${handle}</text>
+      <text x="120" y="395" fill="#A1A1AA" font-family="system-ui, -apple-system, sans-serif" font-size="24">${bio}</text>
+      <text x="120" y="510" fill="#71717A" font-family="monospace" font-size="18" letter-spacing="2">POWERED BY HACKLAB LINK &amp; QR</text>
+      <text x="1080" y="510" text-anchor="end" fill="#52525B" font-family="monospace" font-size="18">/h/${esc(slug)}</text>
+    </svg>`;
+
+    return new Response(svg, {
+      status: 200,
+      headers: { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=300' },
+    });
+  }
+
   if (path.startsWith('/hubs/slug/') && method === 'GET') {
     const slug = sanitizeCode(decodeURIComponent(path.slice('/hubs/slug/'.length)));
     const hub = await db.prepare('SELECT * FROM link_hubs WHERE slug = ?').bind(slug).first<Record<string, unknown>>();

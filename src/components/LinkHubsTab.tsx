@@ -777,6 +777,36 @@ export const LinkHubsTab: React.FC<LinkHubsTabProps> = ({
                   </div>
                 </div>
               </div>
+
+              {/* WhatsApp / Social Share Card Preview */}
+              <div className="pt-4 border-t border-white/[0.06] space-y-2.5">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-500">
+                  WhatsApp / Social Share Preview
+                </div>
+                <div className="rounded-xl overflow-hidden border border-white/10 bg-[#050507]">
+                  <div className="p-4 bg-gradient-to-br from-[#0066FF]/20 via-[#0B0E15] to-[#050507] border-b border-white/[0.06] flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-[9px] font-mono uppercase tracking-widest text-[#38BDF8]">
+                        {editBadge || 'HACKLAB HUB'}
+                      </div>
+                      <div className="text-sm font-bold text-white truncate mt-0.5">{editTitle}</div>
+                      <div className="text-[11px] font-mono text-zinc-400 truncate">{editHandle}</div>
+                    </div>
+                    <HackLabMark className="w-8 h-8 shrink-0" />
+                  </div>
+                  <div className="px-3.5 py-2.5 space-y-0.5">
+                    <div className="text-xs font-semibold text-white truncate">
+                      {editTitle} ({editHandle}) | HackLab LinkHub
+                    </div>
+                    <div className="text-[11px] text-zinc-400 line-clamp-1">
+                      {editBio || `Check out ${editTitle}'s links on HackLab Link & QR.`}
+                    </div>
+                    <div className="text-[10px] font-mono text-zinc-500 truncate">
+                      {origin.replace(/^https?:\/\//, '')}/h/{selectedHub.slug}
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
