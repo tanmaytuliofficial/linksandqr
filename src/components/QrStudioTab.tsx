@@ -273,9 +273,9 @@ export const QrStudioTab: React.FC<QrStudioTabProps> = ({
 
   const imageSettings = includeLogo
     ? {
-        src: '/hacklab-mark.svg',
-        height: 54,
-        width: 54,
+        src: '/hacklab-mark-qr.svg',
+        height: 56,
+        width: 56,
         excavate: true,
       }
     : undefined;
