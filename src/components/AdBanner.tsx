@@ -4,7 +4,7 @@ import { HackLabMark } from './HackLabBrand';
 
 const HACKLAB_INSTA_POST = 'https://www.instagram.com/p/Delyxgxvqz6/';
 const HACKLAB_INSTA_EMBED = 'https://www.instagram.com/p/Delyxgxvqz6/embed';
-const HACKLAB_ADS_API = import.meta.env.VITE_HACKLAB_ADS_URL || 'http://localhost:4100';
+const HACKLAB_ADS_API = import.meta.env.VITE_HACKLAB_ADS_URL || 'https://hacklabads.onrender.com';
 
 interface ServedAd {
   adId: string;
