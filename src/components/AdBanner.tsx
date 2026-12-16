@@ -1,9 +1,20 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import { HackLabMark } from './HackLabBrand';
 
 const HACKLAB_INSTA_POST = 'https://www.instagram.com/p/Delyxgxvqz6/';
 const HACKLAB_INSTA_EMBED = 'https://www.instagram.com/p/Delyxgxvqz6/embed';
+const HACKLAB_ADS_API = import.meta.env.VITE_HACKLAB_ADS_URL || 'http://localhost:4100';
+
+interface ServedAd {
+  id: string;
+  headline: string;
+  primaryText: string;
+  ctaLabel: string;
+  clickUrl: string;
+  badgeText: string;
+  businessName: string;
+}
 
 interface AdSlotProps {
   variant?: 'inline' | 'rail';
@@ -11,11 +22,38 @@ interface AdSlotProps {
 }
 
 export const AdSlot: React.FC<AdSlotProps> = ({ variant = 'inline', onUpgradeSso }) => {
+  const [servedAd, setServedAd] = useState<ServedAd | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${HACKLAB_ADS_API}/api/serve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        appId: 'linksandqr',
+        placement: variant === 'rail' ? 'sidebar_card' : 'in_feed',
+        limit: 1,
+      }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.ads?.[0]) {
+          setServedAd(data.ads[0] as ServedAd);
+        }
+      })
+      .catch(() => {
+        // Fallback to HackLab Spotlight when HackLab Ads server is offline
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [variant]);
+
   if (variant === 'rail') {
     return (
       <aside className="rounded-2xl border border-white/[0.06] bg-[#080A0F]/90 p-3.5 space-y-3 sticky top-20">
         <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-zinc-500">
-          <span>HackLab Spotlight</span>
+          <span>{servedAd ? servedAd.badgeText : 'HackLab Spotlight'}</span>
           <button
             type="button"
             onClick={onUpgradeSso}
@@ -25,25 +63,44 @@ export const AdSlot: React.FC<AdSlotProps> = ({ variant = 'inline', onUpgradeSso
           </button>
         </div>
 
-        <div className="rounded-xl overflow-hidden border border-white/[0.06] bg-[#050507]">
-          <iframe
-            src={HACKLAB_INSTA_EMBED}
-            title="HackLab Instagram"
-            className="w-full h-[360px] border-0"
-            loading="lazy"
-            allow="autoplay; encrypted-media"
-          />
-        </div>
+        {servedAd ? (
+          <div className="rounded-xl bg-[#050507] border border-white/[0.06] p-4 space-y-3">
+            <div className="text-[10px] font-mono text-[#38BDF8] uppercase">{servedAd.businessName}</div>
+            <div className="text-sm font-bold text-white leading-snug">{servedAd.headline}</div>
+            <p className="text-xs text-zinc-400 leading-relaxed">{servedAd.primaryText}</p>
+            <a
+              href={servedAd.clickUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="w-full py-2 px-3 rounded-lg bg-[#0066FF] hover:bg-[#007AFF] text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 transition-colors"
+            >
+              <span>{servedAd.ctaLabel}</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        ) : (
+          <>
+            <div className="rounded-xl overflow-hidden border border-white/[0.06] bg-[#050507]">
+              <iframe
+                src={HACKLAB_INSTA_EMBED}
+                title="HackLab Instagram"
+                className="w-full h-[360px] border-0"
+                loading="lazy"
+                allow="autoplay; encrypted-media"
+              />
+            </div>
 
-        <a
-          href={HACKLAB_INSTA_POST}
-          target="_blank"
-          rel="noreferrer"
-          className="w-full py-2 px-3 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 text-xs font-medium text-zinc-200 inline-flex items-center justify-center gap-1.5 transition-colors"
-        >
-          <span>Open on Instagram</span>
-          <ArrowUpRight className="w-3.5 h-3.5" />
-        </a>
+            <a
+              href={HACKLAB_INSTA_POST}
+              target="_blank"
+              rel="noreferrer"
+              className="w-full py-2 px-3 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 text-xs font-medium text-zinc-200 inline-flex items-center justify-center gap-1.5 transition-colors"
+            >
+              <span>Open on Instagram</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
+          </>
+        )}
       </aside>
     );
   }
@@ -52,21 +109,29 @@ export const AdSlot: React.FC<AdSlotProps> = ({ variant = 'inline', onUpgradeSso
     <div className="rounded-2xl border border-white/[0.06] bg-[#080A0F]/70 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
         <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 border border-white/10 rounded px-1.5 py-0.5 shrink-0">
-          Spotlight
+          {servedAd ? 'Ad' : 'Spotlight'}
         </span>
         <p className="text-xs text-zinc-400 truncate">
-          <span className="text-zinc-200 font-medium">HackLab on Instagram</span> — Watch our latest build reel.
+          {servedAd ? (
+            <>
+              <span className="text-zinc-200 font-medium">{servedAd.headline}</span> — {servedAd.primaryText}
+            </>
+          ) : (
+            <>
+              <span className="text-zinc-200 font-medium">HackLab on Instagram</span> — Watch our latest build reel.
+            </>
+          )}
         </p>
       </div>
 
       <div className="flex items-center gap-3 shrink-0 text-xs">
         <a
-          href={HACKLAB_INSTA_POST}
+          href={servedAd ? servedAd.clickUrl : HACKLAB_INSTA_POST}
           target="_blank"
           rel="noreferrer"
           className="text-zinc-300 hover:text-white inline-flex items-center gap-1 font-medium"
         >
-          <span>Watch</span>
+          <span>{servedAd ? servedAd.ctaLabel : 'Watch'}</span>
           <ArrowUpRight className="w-3 h-3" />
         </a>
         <span className="text-zinc-700">•</span>
