@@ -266,12 +266,27 @@ export const onRequest = async (context: { request: Request; env: Env }): Promis
     const targetUrl = String(body.target_url || '').trim();
     if (!isValidHttpUrl(targetUrl)) return json({ error: 'Valid http/https URL required.' }, 400);
     const finalCode = body.code ? sanitizeCode(String(body.code)) : `hl-${uid('').slice(0, 5)}`;
-    const existing = await db.prepare('SELECT id FROM short_links WHERE code = ?').bind(finalCode).first();
-    if (existing) return json({ error: `Short code "${finalCode}" is already taken.` }, 409);
-
-    const id = uid('lnk_');
+    const existing = await db
+      .prepare('SELECT id, owner_id FROM short_links WHERE code = ?')
+      .bind(finalCode)
+      .first<{ id: string; owner_id: string | null }>();
     const title = String(body.title || '').trim() || new URL(targetUrl).hostname;
     const tags = String(body.tags || '').trim();
+
+    if (existing) {
+      if (existing.owner_id && existing.owner_id !== user?.id) {
+        return json({ error: `Short code "${finalCode}" is already taken.` }, 409);
+      }
+      await db
+        .prepare(
+          "UPDATE short_links SET owner_id = ?, title = ?, target_url = ?, tags = ?, is_active = 1, updated_at = datetime('now') WHERE id = ?"
+        )
+        .bind(user?.id ?? existing.owner_id ?? null, title, targetUrl, tags, existing.id)
+        .run();
+      return json(await db.prepare('SELECT * FROM short_links WHERE id = ?').bind(existing.id).first());
+    }
+
+    const id = uid('lnk_');
     await db
       .prepare('INSERT INTO short_links (id, owner_id, code, title, target_url, tags) VALUES (?, ?, ?, ?, ?, ?)')
       .bind(id, user?.id ?? null, finalCode, title, targetUrl, tags)

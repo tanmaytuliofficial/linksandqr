@@ -309,15 +309,25 @@ app.post('/api/links', (req: AuthedRequest, res) => {
     return;
   }
 
-  const existing = db.prepare('SELECT id FROM short_links WHERE code = ?').get(finalCode);
+  const existing = db.prepare('SELECT id, owner_id FROM short_links WHERE code = ?').get(finalCode) as
+    | { id: string; owner_id: string | null }
+    | undefined;
+  const cleanTitle = typeof title === 'string' && title.trim() ? title.trim() : new URL(target_url.trim()).hostname;
+  const cleanTags = typeof tags === 'string' ? tags.trim() : '';
+
   if (existing) {
-    res.status(409).json({ error: `Short code "${finalCode}" is already taken.` });
+    if (existing.owner_id && existing.owner_id !== req.user?.id) {
+      res.status(409).json({ error: `Short code "${finalCode}" is already taken.` });
+      return;
+    }
+    db.prepare(
+      "UPDATE short_links SET owner_id = ?, title = ?, target_url = ?, tags = ?, is_active = 1, updated_at = datetime('now') WHERE id = ?"
+    ).run(req.user?.id ?? existing.owner_id ?? null, cleanTitle, target_url.trim(), cleanTags, existing.id);
+    res.json(db.prepare('SELECT * FROM short_links WHERE id = ?').get(existing.id));
     return;
   }
 
   const id = uid('lnk_');
-  const cleanTitle = typeof title === 'string' && title.trim() ? title.trim() : new URL(target_url.trim()).hostname;
-  const cleanTags = typeof tags === 'string' ? tags.trim() : '';
 
   db.prepare(
     'INSERT INTO short_links (id, owner_id, code, title, target_url, tags) VALUES (?, ?, ?, ?, ?, ?)'
